@@ -1,0 +1,68 @@
+/* The parent owns the frosted surface so the homepage remains visible through the iframe. */
+:root{--bg:transparent!important;--bg-2:rgba(15,14,20,.2)!important;--fg:#e7e4ee!important;--fg-2:rgba(231,228,238,.62)!important;--line:rgba(231,228,238,.19)!important}
+html[data-gallery="vektor"],html[data-gallery="vektor"] body{background:transparent!important;color:#e7e4ee!important;cursor:auto!important}
+html,body,button,a,input,select,textarea,h1,h2,h3,p,span,dt,dd{font-family:'JetBrains Mono','Noto Sans SC',monospace!important}
+#gl,#fallback,#label,#loader,.home-header,.language-button,#chips,.hand-cursor,.portfolio-ink,#reference-effects,#ambient-ink{display:none!important}
+html[data-gallery="vektor"] body .case-page,html[data-gallery="vektor"] body .case-page-scroll{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-gallery="vektor"] body .case-page::backdrop{background:transparent!important;backdrop-filter:none!important}
+html[data-gallery="vektor"] body .case-bar{display:none!important}
+html[data-gallery="vektor"] body .case-shell{--case-reading-width:1120px;display:block!important;width:calc(100% - clamp(40px,8vw,128px))!important;max-width:1120px!important;padding:110px 0 70px!important;margin:0 auto!important;background:transparent!important}
+html[data-gallery="vektor"] body .case-shell>.case-intro{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;gap:28px 60px!important;width:100%!important;max-width:none!important;margin:0 0 48px!important;padding:0!important;min-height:0!important}
+html[data-gallery="vektor"] body .case-intro>.case-heading{grid-area:1/1/2/-1!important;width:100%!important;max-width:none!important;font-family:'JetBrains Mono','Noto Sans SC',monospace!important;font-weight:400!important;line-height:1.25!important;letter-spacing:0!important;white-space:nowrap!important;overflow-wrap:normal!important;margin:0!important;padding:0 0 24px!important;border-bottom:1px solid var(--line)!important}
+html[data-gallery="vektor"] body .case-intro>.case-overview{grid-area:2/1!important;display:block!important;width:100%!important;max-width:none!important}
+html[data-gallery="vektor"] body .case-intro>.case-meta{grid-area:2/2!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:24px!important;width:100%!important;max-width:none!important;margin:0!important}
+html[data-gallery="vektor"] body .case-summary{font-size:clamp(12px,1vw,16px)!important;line-height:1.9!important;color:rgba(231,228,238,.8)!important;max-width:none!important}
+html[data-gallery="vektor"] body .case-highlights{gap:8px!important;margin:0 0 24px!important}
+html[data-gallery="vektor"] body .case-highlights li{font-size:10px!important;font-weight:400!important;border:1px solid rgba(231,228,238,.24)!important;border-radius:0!important;background:transparent!important;padding:7px 9px!important}
+html[data-gallery="vektor"] body .case-meta dt{font-size:10px!important;letter-spacing:.04em!important;text-transform:uppercase}
+html[data-gallery="vektor"] body .case-meta dd{font-size:12px!important;font-weight:400!important}
+html[data-gallery="vektor"] body .case-shell>.case-body{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+html[data-gallery="vektor"] body .case-shell>.plate-collection{width:100%!important;max-width:1120px!important;margin-inline:auto!important}
+html[data-gallery="vektor"] body .case-shell figure figcaption,html[data-gallery="vektor"] body .case-cover-note{display:none!important}
+html[data-gallery="vektor"] body .case-shell .case-gallery{display:flex!important;flex-direction:column!important;width:100%!important;max-width:none!important;gap:0!important;margin:0!important;padding:0!important}
+html[data-gallery="vektor"] body .case-shell figure{margin:0!important;padding:0!important;border:0!important;line-height:0!important}
+html[data-gallery="vektor"] body .case-shell :has(>figure+figure){gap:0!important;row-gap:0!important}
+html[data-gallery="vektor"] body .case-shell .case-artwork{display:block!important;width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;margin:0!important;padding:0!important;background:transparent!important;border-radius:0!important;line-height:0!important}
+html[data-gallery="vektor"] body .case-shell .case-gallery img{display:block!important;width:100%!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important;object-fit:contain!important;background:transparent!important;border-radius:0!important}
+html[data-gallery="vektor"] body .case-gallery .case-cover{width:100%!important;max-width:none!important;border-radius:0!important;overflow:visible!important;background:transparent!important}
+html[data-gallery="vektor"] body .case-gallery>h2{font-weight:400!important;margin:0 0 24px!important;line-height:1.4!important}
+html[data-gallery="vektor"] body .vektor-blocks{display:none!important}
+html[data-gallery="vektor"] body .case-text-section p,html[data-gallery="vektor"] body .case-demo-note{color:rgba(231,228,238,.74)!important;font-size:14px!important}
+html[data-gallery="vektor"] body .case-text-section h2,html[data-gallery="vektor"] body .case-demo-section h2{font-weight:400!important;letter-spacing:0!important}
+html[data-gallery="vektor"] body .case-project-navigation{border-color:rgba(231,228,238,.2)!important}
+html[data-gallery="vektor"] body .case-neighbor strong{font-weight:400!important;letter-spacing:0!important;text-decoration:none!important}
+html[data-gallery="vektor"] body .case-neighbor :is(strong,span)::after{content:none!important}
+button,a{cursor:pointer!important;position:relative}
+button::after,a::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .45s cubic-bezier(.16,1,.3,1)}
+button:hover::after,a:hover::after,button:focus-visible::after,a:focus-visible::after{transform:scaleX(1);transform-origin:left}
+html[data-gallery="vektor"] body.has-hand-cursor,html[data-gallery="vektor"] body.has-hand-cursor *{cursor:auto!important}
+html[data-gallery="vektor"] body.has-hand-cursor :is(a,button){cursor:pointer!important}
+.info-page,.resume-page{background:rgba(15,14,20,.92)!important;color:#e7e4ee!important}
+.info-scroll,.info-shell{background:transparent!important}.info-shell{width:93%!important;max-width:1300px!important}
+.info-bar{background:rgba(15,14,20,.28)!important;backdrop-filter:blur(20px)!important;-webkit-backdrop-filter:blur(20px)!important}
+.info-back{font-size:11px!important}
+@media(max-width:760px){
+ html[data-gallery="vektor"] body .case-shell{width:88%!important;padding-top:92px!important}
+ html[data-gallery="vektor"] body .case-shell>.case-intro{grid-template-columns:1fr!important;gap:24px!important;margin-bottom:32px!important}
+ html[data-gallery="vektor"] body .case-intro>.case-heading{grid-area:1/1!important}
+ html[data-gallery="vektor"] body .case-intro>.case-overview{grid-area:2/1!important}
+ html[data-gallery="vektor"] body .case-intro>.case-meta{grid-area:3/1!important;gap:20px!important}
+ html[data-gallery="vektor"] body .case-summary{font-size:12px!important}
+ html[data-gallery="vektor"] body .case-neighbor strong{font-size:18px!important}
+ .info-shell{width:88%!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::after{transition-duration:.01ms!important}}
+
+/* The secondary portfolio catalog shares the detail reading edges. */
+html[data-gallery="vektor"] .case-shell[data-surface="index"] .work-index-heading{margin:0 0 48px;max-width:none}
+html[data-gallery="vektor"] .case-shell[data-surface="index"] .work-index-heading h1{font-size:clamp(32px,4vw,64px);font-weight:400;margin:0 0 16px}
+html[data-gallery="vektor"] .work-index-jumps{display:flex;flex-wrap:wrap;gap:24px;margin-top:28px}
+html[data-gallery="vektor"] .work-index-group{margin:0 0 40px}
+html[data-gallery="vektor"] .work-index-group h2{font-size:13px;color:var(--fg-2);font-weight:400;margin:0 0 16px}
+html[data-gallery="vektor"] .work-index-list{list-style:none;padding:0;margin:0}
+html[data-gallery="vektor"] .work-index-row{display:grid;grid-template-columns:152px 28px minmax(0,1fr) 54px 24px;gap:20px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line);color:var(--fg)}
+html[data-gallery="vektor"] .work-index-thumb{display:block;width:152px;height:auto;aspect-ratio:16/9;object-fit:contain;background:rgba(0,0,0,.2)}
+html[data-gallery="vektor"] .work-index-number,html[data-gallery="vektor"] .work-index-year{font-size:11px;color:var(--fg-2)}
+html[data-gallery="vektor"] .work-index-title{font-size:clamp(15px,1.6vw,23px);line-height:1.5;font-weight:400}
+html[data-gallery="vektor"] .work-index-row::after{bottom:0}
+@media(max-width:760px){html[data-gallery="vektor"] .work-index-row{grid-template-columns:88px minmax(0,1fr) 18px;gap:14px;padding:18px 0}html[data-gallery="vektor"] .work-index-thumb{width:88px}html[data-gallery="vektor"] .work-index-number,html[data-gallery="vektor"] .work-index-year{display:none}html[data-gallery="vektor"] .work-index-title{font-size:14px}html[data-gallery="vektor"] .work-index-heading p{font-size:12px}}

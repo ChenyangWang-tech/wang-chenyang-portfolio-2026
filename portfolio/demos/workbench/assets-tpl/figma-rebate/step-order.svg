@@ -1,0 +1,32 @@
+<svg preserveAspectRatio="none" width="100%" height="100%" overflow="visible" style="display: block;" viewBox="0 0 15.618 14.215" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 2082892872">
+<g id="Subtract">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M8.74031 2.11847e-07C9.27064 8.79492e-05 9.70148 0.420418 9.70148 0.937341V13.7456C9.70128 14.0057 9.48549 14.215 9.2201 14.215H0.48138C0.2155 14.2149 0.000204504 14.0038 0 13.7456V7.8125C2.06369e-05 3.49744 3.58778 0.000106478 8.01347 2.11847e-07H8.74031Z" fill="url(#paint0_linear_0_69)"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M8.74031 2.11847e-07C9.27064 8.79492e-05 9.70148 0.420418 9.70148 0.937341V13.7456C9.70128 14.0057 9.48549 14.215 9.2201 14.215H0.48138C0.2155 14.2149 0.000204504 14.0038 0 13.7456V7.8125C2.06369e-05 3.49744 3.58778 0.000106478 8.01347 2.11847e-07H8.74031Z" fill="url(#paint1_linear_0_69)"/>
+<path d="M10.7945 5.35317C10.7945 5.01498 11.1699 4.80548 11.4673 4.97744L15.2969 7.17463V7.17304C15.4948 7.28819 15.6179 7.49644 15.6179 7.72194V13.9521C15.6177 14.0953 15.498 14.2134 15.3494 14.2134H11.1226C10.9421 14.2133 10.7947 14.0702 10.7945 13.8941V5.35317Z" fill="url(#paint2_linear_0_69)"/>
+<path d="M10.7945 5.35317C10.7945 5.01498 11.1699 4.80548 11.4673 4.97744L15.2969 7.17463V7.17304C15.4948 7.28819 15.6179 7.49644 15.6179 7.72194V13.9521C15.6177 14.0953 15.498 14.2134 15.3494 14.2134H11.1226C10.9421 14.2133 10.7947 14.0702 10.7945 13.8941V5.35317Z" fill="url(#paint3_linear_0_69)"/>
+</g>
+<g id="icon_Destination_Cell_Hotel">
+<path d="M3.07711 11.3414H6.62464C7.10465 11.3414 7.49247 10.9629 7.49247 10.4951C7.49247 10.0273 7.10465 9.6489 6.62464 9.6489H3.07711C2.59772 9.6489 2.2099 10.0273 2.2099 10.4951C2.2099 10.9629 2.59772 11.3414 3.07711 11.3414Z" fill="var(--fill-0, white)"/>
+<path d="M3.07711 8.73609H6.62464C7.10465 8.73609 7.49247 8.35765 7.49247 7.88985C7.49247 7.42206 7.10465 7.04362 6.62464 7.04362H3.07711C2.59772 7.04362 2.2099 7.42206 2.2099 7.88985C2.2099 8.35765 2.59772 8.73609 3.07711 8.73609Z" fill="var(--fill-0, white)"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_69" x1="7.80932" y1="2.11847e-07" x2="7.80932" y2="14.215" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFA640"/>
+<stop offset="1" stop-color="#F2701C"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_69" x1="7.80893" y1="2.11847e-07" x2="7.80893" y2="14.215" gradientUnits="userSpaceOnUse">
+<stop stop-color="#916FFF"/>
+<stop offset="1" stop-color="#B29AFF"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_69" x1="7.80932" y1="2.11847e-07" x2="7.80932" y2="14.215" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFA640"/>
+<stop offset="1" stop-color="#F2701C"/>
+</linearGradient>
+<linearGradient id="paint3_linear_0_69" x1="7.80893" y1="2.11847e-07" x2="7.80893" y2="14.215" gradientUnits="userSpaceOnUse">
+<stop stop-color="#916FFF"/>
+<stop offset="1" stop-color="#B29AFF"/>
+</linearGradient>
+</defs>
+</svg>

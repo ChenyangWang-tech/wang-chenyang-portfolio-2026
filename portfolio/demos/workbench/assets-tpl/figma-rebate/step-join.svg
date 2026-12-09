@@ -1,0 +1,19 @@
+<svg preserveAspectRatio="none" width="100%" height="100%" overflow="visible" style="display: block;" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame 2082893645">
+<rect width="32" height="32" rx="16" fill="url(#paint0_linear_0_58)"/>
+<rect x="0.25" y="0.25" width="31.5" height="31.5" rx="15.75" stroke="var(--stroke-0, #1ED07B)" stroke-opacity="0.19" stroke-width="0.5"/>
+<circle id="Ellipse 8980" cx="13.0459" cy="9.08043" r="4.23093" fill="var(--fill-0, #90FCC8)"/>
+<circle id="Ellipse 8981" cx="13.046" cy="9.08043" r="2.97145" fill="var(--fill-0, #5CE8A2)"/>
+<path id="Union" d="M13.0171 7.29552C14.0776 7.29571 14.8735 8.14888 14.8735 9.20177L14.9019 12.232C15.1726 12.0872 15.479 12.0045 15.8081 12.0045C16.6519 12.0047 17.3073 12.5463 17.5649 13.2975C17.8593 13.1153 18.215 13.0085 18.5874 13.0084C19.4117 13.0084 20.0541 13.5255 20.3237 14.2496L20.3589 14.2555L20.4126 14.2633C20.6866 14.1055 20.9726 14.0124 21.3169 14.0123H21.3677C22.4284 14.0124 23.2046 14.8656 23.2046 15.9186V19.732C23.2046 20.8319 23.157 21.868 22.938 22.777V22.9664L22.8618 23.0631C22.3042 24.9742 20.8747 26.2554 17.2905 26.2555C14.9209 26.2555 13.7997 25.7827 12.8218 24.985C12.6939 24.9075 12.572 24.8155 12.4614 24.7057L7.09815 19.3775C6.18368 18.4631 6.60212 17.1773 7.24073 16.5387C7.87937 15.9002 9.20751 15.7942 9.95753 16.5387L11.1235 17.7008L11.0962 9.20177C11.0963 8.14877 11.9564 7.29552 13.0171 7.29552Z" fill="url(#paint1_linear_0_58)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_58" x1="5.09922" y1="-3.73613e-07" x2="26.9008" y2="32" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="#B6F2D5"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_58" x1="14.8868" y1="7.29552" x2="23.2053" y2="26.2552" gradientUnits="userSpaceOnUse">
+<stop stop-color="#C5FDE2"/>
+<stop offset="1" stop-color="#00C868"/>
+</linearGradient>
+</defs>
+</svg>

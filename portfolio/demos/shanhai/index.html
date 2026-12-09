@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOPEGOO 山海后台</title>
+<style>
+  :root{
+    /* 品牌绿（logo / 导航 / 首页 Hero） */
+    --brand:#00C868; --brand-dark:#00B55E; --brand-soft:#E6FFF3;
+    /* Element 后台标准（业务控件） */
+    --primary:#409EFF; --primary-light:#66b1ff; --primary-dark:#3a8ee6; --primary-bg:#ecf5ff;
+    --danger:#F56C6C; --danger-bg:#FEF0F0; --danger-bd:#FBC4C4;
+    --info:#909399; --info-bg:#F4F4F5; --info-bd:#E9E9EB;
+    /* 文本 / 边框 / 填充 */
+    --tp:#303133; --tr:#606266; --ts:#909399; --tph:#C0C4CC;
+    --bd:#DCDFE6; --bd-light:#E4E7ED; --bd-lighter:#EBEEF5;
+    --fill:#F5F7FA; --fill-light:#FAFAFA; --page:#F0F2F5;
+    --topbar-h:56px; --sidebar-w:218px;
+    font-family:"PingFang SC","Noto Sans SC","SF Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scrollbar-gutter:stable;}
+  body{background:var(--page);color:var(--tp);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+  button{font-family:inherit;cursor:pointer;}
+  svg{display:block;}
+  .hidden{display:none !important;}
+
+  /* ============ 顶栏（全宽固定）============ */
+  .topbar{position:fixed;top:0;left:0;right:0;height:var(--topbar-h);background:#fff;border-bottom:1px solid var(--bd-lighter);
+    display:flex;align-items:center;padding:0 20px 0 0;z-index:100;}
+  .topbar .logo{width:var(--sidebar-w);height:100%;display:flex;align-items:center;gap:10px;padding:0 18px;font-weight:800;font-size:17px;letter-spacing:.5px;flex:none;}
+  .topbar .logo .mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#1f6feb,#00C868);display:grid;place-items:center;flex:none;}
+  .topbar .hb{color:var(--tr);cursor:pointer;display:grid;place-items:center;width:26px;height:26px;margin-left:4px;}
+  .topbar .scope{display:flex;align-items:center;gap:7px;background:var(--fill);border:1px solid var(--bd-lighter);border-radius:6px;padding:6px 14px;font-size:13px;color:var(--tp);cursor:pointer;margin-left:14px;}
+  .topbar .right{margin-left:auto;display:flex;align-items:center;gap:18px;color:var(--tr);font-size:13px;}
+  .topbar .right .site{display:flex;align-items:center;gap:7px;cursor:pointer;color:var(--tp);}
+  .topbar .right .flag{width:20px;height:14px;border-radius:2px;background:#DE2910;display:grid;place-items:center;color:#fff;font-size:9px;line-height:1;}
+  .topbar .right .ic{width:22px;height:22px;color:var(--tr);cursor:pointer;display:grid;place-items:center;}
+  .topbar .right .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#ffe0c2,#ffb38a);display:grid;place-items:center;font-size:18px;overflow:hidden;}
+
+  /* ============ 侧边导航（固定左侧）============ */
+  .sidebar{position:fixed;top:var(--topbar-h);left:0;bottom:0;width:var(--sidebar-w);background:#fff;border-right:1px solid var(--bd-lighter);
+    padding:10px 0 0;display:flex;flex-direction:column;z-index:90;overflow-y:auto;}
+  .menu{flex:1;}
+  .m-item{display:flex;align-items:center;gap:11px;padding:12px 18px;color:var(--tr);font-size:14px;cursor:pointer;position:relative;transition:.15s;user-select:none;}
+  .m-item .ic{width:18px;height:18px;flex:none;color:var(--ts);display:grid;place-items:center;}
+  .m-item .chev{margin-left:auto;color:var(--tph);font-size:12px;transition:.2s;}
+  .m-item:hover{background:var(--fill);color:var(--tp);}
+  .m-group.open > .m-item .chev{transform:rotate(180deg);}
+  .m-group.open > .m-item, .m-item.active{color:var(--brand-dark);font-weight:600;background:var(--brand-soft);}
+  .m-group.open > .m-item .ic, .m-item.active .ic{color:var(--brand);}
+  .m-item.active::before, .m-group.open > .m-item.cur::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--brand);}
+  .m-item .hot{margin-left:auto;background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;line-height:1.5;}
+  .submenu{display:none;background:var(--fill-light);}
+  .m-group.open .submenu{display:block;}
+  .sub-item{display:block;padding:10px 18px 10px 47px;color:var(--ts);font-size:13px;cursor:pointer;transition:.15s;position:relative;}
+  .sub-item:hover{color:var(--brand-dark);background:var(--fill);}
+  .sub-item.active{color:var(--brand-dark);background:#fff;font-weight:600;}
+  .sub-item.active::before{content:"";position:absolute;left:30px;top:50%;transform:translateY(-50%);width:5px;height:5px;border-radius:50%;background:var(--brand);}
+  .sb-foot{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--bd-lighter);color:var(--tph);font-size:13px;}
+  .sb-foot span{cursor:pointer;}
+
+  /* ============ 主区域 ============ */
+  .main{margin-left:var(--sidebar-w);margin-top:var(--topbar-h);min-height:calc(100vh - var(--topbar-h));}
+
+  /* ---- 首页 Hero（与真实后台一致）---- */
+  .home{position:relative;min-height:calc(100vh - var(--topbar-h));overflow:hidden;
+    background:radial-gradient(125% 95% at 50% -5%, #E7F7ED 0%, #EAF4FB 28%, #F2FAF6 52%, #F7FCFA 72%, #ffffff 90%);}
+  .home .stars{position:absolute;inset:0;pointer-events:none;}
+  .home .star{position:absolute;border-radius:50%;background:var(--brand);}
+  .home .hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px;pointer-events:none;}
+  .home-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;padding:64px 24px 120px;}
+  .hg-logo{font-weight:900;font-size:clamp(46px,5.6vw,76px);letter-spacing:1px;line-height:1;color:var(--tp);font-family:"Arial Black",Impact,"PingFang SC",sans-serif;}
+  .hg-logo .gn{color:var(--brand);}
+  .hg-logo svg{display:block;width:clamp(300px,40vw,460px);height:auto;color:var(--brand);}
+  .slogan{display:flex;align-items:flex-end;gap:20px;margin-top:40px;}
+  .slogan .cn{font-size:clamp(32px,4.2vw,48px);font-weight:800;letter-spacing:4px;}
+  .slogan .dv{width:2px;height:42px;background:var(--bd);margin-bottom:6px;}
+  .slogan .fu{position:relative;font-size:clamp(32px,4.2vw,48px);font-weight:800;letter-spacing:4px;color:var(--brand);}
+  .slogan .fu::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:5px;border-radius:3px;background:var(--brand);}
+  .home .sub{color:var(--tr);margin-top:30px;letter-spacing:4px;font-size:15px;}
+  .home .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:58px;width:100%;max-width:980px;}
+  .feat{background:rgba(255,255,255,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border:1px solid rgba(0,0,0,.05);border-radius:12px;padding:28px 28px;box-shadow:0 4px 18px rgba(0,0,0,.04);transition:.18s;}
+  .feat:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,200,104,.12);}
+  .feat .fic{width:46px;height:46px;display:grid;place-items:center;margin-bottom:20px;color:var(--brand);}
+  .feat h3{font-size:18px;font-weight:700;margin-bottom:12px;}
+  .feat p{color:var(--ts);font-size:13px;line-height:1.7;}
+  /* 首页配置引导横幅 */
+  .promo{width:100%;max-width:980px;margin:26px auto 0;background:var(--brand);
+    border-radius:14px;padding:26px 34px;display:flex;align-items:center;color:#fff;box-shadow:0 8px 22px rgba(0,200,104,.22);}
+  .promo .pt h2{font-size:19px;font-weight:700;display:flex;align-items:center;gap:8px;}
+  .promo .pt p{opacity:.94;font-size:13px;margin-top:9px;max-width:680px;line-height:1.6;}
+  .promo .pbtn{margin-left:auto;background:#fff;color:var(--brand-dark);border:none;border-radius:999px;padding:11px 26px;font-weight:700;font-size:14px;white-space:nowrap;transition:.16s;}
+  .promo .pbtn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(0,0,0,.16);}
+
+  /* 右侧悬浮翻译 FAB */
+  .fab-trans{position:fixed;right:0;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:10px 0 0 10px;
+    background:linear-gradient(135deg,#ff9a9e,#fad0c4);display:grid;place-items:center;color:#fff;z-index:80;box-shadow:-2px 2px 8px rgba(0,0,0,.12);cursor:pointer;}
+
+  /* ============ 后台业务页（向导）通用 ============ */
+  .adminpage{padding:18px 20px 40px;}
+  .pg-head{margin-bottom:16px;}
+  .pg-title{font-size:18px;font-weight:600;color:var(--tp);}
+  .pg-sub{color:var(--ts);font-size:13px;margin-top:7px;}
+  .box{background:#fff;border:1px solid var(--bd-lighter);border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.03);}
+  .box-hd{padding:16px 22px;border-bottom:1px solid var(--bd-lighter);font-size:16px;font-weight:600;}
+  .box-bd{padding:0 22px;}
+  .box-ft{padding:16px 22px;border-top:1px solid var(--bd-lighter);display:flex;justify-content:flex-end;gap:12px;}
+
+  /* Element 按钮 */
+  .el-btn{height:34px;padding:0 18px;border-radius:4px;font-size:14px;border:1px solid var(--bd);background:#fff;color:var(--tr);
+    display:inline-flex;align-items:center;gap:6px;transition:.15s;white-space:nowrap;}
+  .el-btn:hover{color:var(--primary);border-color:var(--primary-light);background:var(--primary-bg);}
+  .el-btn--primary{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .el-btn--primary:hover{background:var(--primary-light);border-color:var(--primary-light);color:#fff;}
+  .el-btn--sm{height:30px;padding:0 14px;font-size:13px;}
+
+  /* 步骤条 Element Steps（蓝色标准） */
+  .steps-box{padding:24px 28px;margin-bottom:16px;}
+  .el-steps{display:flex;align-items:flex-start;}
+  .stp{display:flex;align-items:center;flex:1;min-width:0;}
+  .stp:last-child{flex:0 0 auto;}
+  .stp .dot{display:flex;align-items:center;gap:9px;cursor:pointer;white-space:nowrap;}
+  .stp .circle{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;flex-shrink:0;border:2px solid var(--bd);color:var(--ts);background:#fff;transition:.15s;}
+  .stp .lbl{font-size:14px;color:var(--ts);}
+  .stp.done .circle{border-color:var(--primary);color:var(--primary);}
+  .stp.done .lbl{color:var(--tp);}
+  .stp.active .circle{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .stp.active .lbl{color:var(--primary);font-weight:600;}
+  .stp .line{flex:1;height:2px;background:var(--bd-light);margin:0 12px;min-width:22px;border-radius:2px;}
+  .stp.done .line{background:var(--primary);}
+
+  /* 向导布局 */
+  .wz-row{display:flex;gap:16px;align-items:flex-start;}
+  .main-box{flex:1;min-width:0;}
+  .guide-box{width:290px;flex-shrink:0;padding:22px 22px;}
+
+  /* 只读字段 */
+  .fields{background:var(--fill-light);border:1px solid var(--bd-lighter);border-radius:4px;padding:22px;margin:16px 0;
+    display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;}
+  .fld label{display:block;color:var(--tr);font-size:13px;margin-bottom:8px;}
+  .fld .val{background:#fff;border:1px solid var(--bd);border-radius:4px;padding:9px 12px;color:var(--tp);font-size:14px;}
+
+  /* 配置行 */
+  .crow{display:flex;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--bd-lighter);}
+  .crow:last-of-type{border-bottom:none;}
+  .crow .info{flex:1;min-width:0;}
+  .crow .nm{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px;color:var(--tp);}
+  .crow .desc{color:var(--ts);font-size:13px;margin-top:7px;line-height:1.6;}
+  .crow .el-btn{align-self:center;margin-left:16px;}
+
+  /* Element Tag 徽标 */
+  .tag{font-size:12px;font-weight:500;padding:1px 8px;border-radius:4px;line-height:1.7;border:1px solid transparent;}
+  .tag.req{color:var(--danger);background:transparent;border-color:#FBC4C4;}
+  .tag.opt{color:var(--primary);background:transparent;border-color:#A0CFFF;}
+
+  .subhead{font-weight:600;font-size:15px;margin:16px 0 0;color:var(--tp);}
+
+  /* 选配模块 */
+  .chipbox{background:var(--fill-light);border:1px solid var(--bd-lighter);border-radius:4px;padding:16px 18px;margin:16px 0;}
+  .chipbox .ct{color:var(--tr);font-size:13px;margin-bottom:12px;}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;}
+  .chip{height:30px;padding:0 14px;border:1px solid var(--bd);background:#fff;color:var(--tr);border-radius:4px;font-size:13px;
+    display:inline-flex;align-items:center;cursor:pointer;transition:.15s;}
+  .chip:hover{color:var(--primary);border-color:var(--primary-light);background:var(--primary-bg);}
+  .chipbox .note{color:var(--tph);font-size:12px;margin-top:13px;line-height:1.6;}
+
+  /* 右侧配置指引 */
+  .guide-box h3{font-size:16px;font-weight:600;}
+  .guide-box .gd{color:var(--ts);font-size:13px;margin:8px 0 18px;line-height:1.7;}
+  .gstep{display:flex;gap:12px;padding-bottom:18px;}
+  .gstep:last-child{padding-bottom:0;}
+  .gstep .gc{width:22px;height:22px;border-radius:50%;border:2px solid var(--bd);color:var(--ts);background:#fff;display:grid;place-items:center;font-size:12px;font-weight:600;flex-shrink:0;}
+  .gstep .gtx .gt{font-weight:600;color:var(--ts);font-size:14px;}
+  .gstep .gtx .gs{color:var(--tph);font-size:12px;margin-top:2px;}
+  .gstep.done .gc{border-color:var(--primary);color:var(--primary);}
+  .gstep.done .gtx .gt{color:var(--tp);}
+  .gstep.active .gc{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .gstep.active .gtx .gt{color:var(--primary);}
+  .gstep.active .gtx .gs{color:var(--ts);}
+  .gsubs{margin:2px 0 0 34px;padding-bottom:14px;}
+  .gsub{display:flex;align-items:center;gap:9px;padding:5px 0;color:var(--ts);font-size:13px;cursor:pointer;}
+  .gsub .d{width:6px;height:6px;border-radius:50%;background:var(--bd);}
+  .gsub.active{color:var(--primary);font-weight:600;}
+  .gsub.active .d{background:var(--primary);}
+  .gsub.done .d{background:var(--primary);}
+
+  /* toast */
+  .toast-wrap{position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:999;display:flex;flex-direction:column;gap:10px;align-items:center;}
+  .toast{background:#FFF8EC;border:1px solid #FBE6C0;color:#E6A23C;border-radius:8px;box-shadow:0 6px 20px rgba(230,162,60,.18);
+    padding:9px 16px;font-size:14px;display:flex;align-items:center;gap:9px;animation:tin .25s ease;}
+  .toast .ti{width:18px;height:18px;border-radius:50%;background:#E6A23C;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none;line-height:1;}
+  @keyframes tin{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:none;}}
+
+  /* 无权限按钮：禁用光标 + 锚定按钮上方的深色气泡提示（带小箭头） */
+  .no-perm{cursor:not-allowed;}
+  .cursor-tip{position:fixed;z-index:9999;pointer-events:none;background:#1D2129;color:#fff;
+    padding:8px 14px;border-radius:8px;font-size:13px;line-height:1.4;white-space:nowrap;font-weight:500;
+    box-shadow:0 8px 24px rgba(0,0,0,.28);opacity:0;transform:translateY(3px);transition:opacity .12s ease,transform .12s ease;}
+  .cursor-tip.show{opacity:1;transform:none;}
+  .cursor-tip .ct-arrow{position:absolute;width:0;height:0;border:7px solid transparent;}
+  /* 气泡在按钮上方 → 箭头朝下 */
+  .cursor-tip.pl-top .ct-arrow{top:100%;border-top-color:#1D2129;border-bottom-width:0;}
+  /* 气泡在按钮下方 → 箭头朝上 */
+  .cursor-tip.pl-bottom .ct-arrow{bottom:100%;border-bottom-color:#1D2129;border-top-width:0;}
+  /* 气泡在按钮左侧 → 箭头朝右 */
+  .cursor-tip.pl-left .ct-arrow{left:100%;border-left-color:#1D2129;border-right-width:0;}
+  /* 气泡在按钮右侧 → 箭头朝左 */
+  .cursor-tip.pl-right .ct-arrow{right:100%;border-right-color:#1D2129;border-left-width:0;}
+
+  @media(max-width:1080px){ .wz-row{flex-direction:column;} .guide-box{width:100%;} .home .cards{grid-template-columns:1fr;max-width:340px;} }
+</style>
+</head>
+<body>
+
+<!-- ===== Hopegoo Design System 图标 / Logo sprite ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="hg-logo" viewBox="0 0 442 67"><path d="M265.144 0.414062C269.468 -0.129236 273.719 0.134439 277.895 1.20508L276.211 7.3252C274.919 6.98161 273.589 6.74717 272.256 6.61523C266.476 6.0323 261.046 7.1887 256.059 10.0684C251.071 12.948 247.347 17.1017 244.967 22.4082C243.829 24.9439 243.118 27.6333 242.836 30.3887C242.257 36.158 243.414 41.6017 246.299 46.5986C249.184 51.5957 253.321 55.32 258.6 57.6699C261.116 58.7843 263.79 59.4953 266.54 59.7734C272.281 60.3538 277.72 59.1923 282.745 56.291C287.77 53.3897 291.528 49.2285 293.913 43.9316C295.057 41.4053 295.772 38.7251 296.055 35.9697C296.294 33.6401 296.247 31.3371 295.918 29.1348C295.535 26.5128 294.723 23.9514 293.527 21.5107L292.764 19.9482L269.494 33.3828L266.651 28.46L295.391 11.8691L298.129 16.6123C301.708 22.8117 303.128 29.4941 302.378 36.665C302.026 40.0617 301.124 43.3999 299.728 46.5107C296.775 53.112 292.118 58.2429 285.924 61.8193C279.729 65.3955 273.025 66.8247 265.843 66.0996C262.45 65.754 259.117 64.8598 256.005 63.4756C249.414 60.5303 244.331 55.9505 240.741 49.7324C237.151 43.5144 235.727 36.8227 236.472 29.6426C236.814 26.2512 237.721 22.9215 239.118 19.8105C242.096 13.2322 246.677 8.14568 252.871 4.56934C256.737 2.33747 260.837 0.946565 265.144 0.414062ZM408.826 0.118164C415.979 0.118164 422.501 2.2331 428.38 6.47363C431.156 8.46918 433.606 10.921 435.62 13.6865V13.6973C439.877 19.554 442 26.1489 442 33.2637C442 40.3786 439.887 46.8426 435.674 52.6777C433.681 55.4435 431.243 57.8842 428.467 59.8799C422.588 64.1098 416.023 66.2246 408.826 66.2246C401.63 66.2245 395.12 64.1201 389.284 59.9229C386.53 57.9381 384.091 55.5085 382.088 52.7646C377.853 46.9405 375.74 40.4435 375.74 33.2637C375.74 26.0838 377.852 19.5647 382.076 13.708C384.079 10.9315 386.519 8.49086 389.295 6.48438C395.152 2.24384 401.674 0.11829 408.826 0.118164ZM17.4082 23.6543H38.4863V0.118164H55.8945V66.2148H38.4863V40.9971H17.4082V66.2148H0V0.118164H17.4082V23.6543ZM96.1992 0.108398C103.374 0.108461 109.874 2.22315 115.753 6.46387C118.529 8.47035 120.99 10.9111 122.993 13.6768C127.25 19.5444 129.373 26.0632 129.373 33.2432C129.373 40.4231 127.26 46.8221 123.047 52.6572C121.055 55.4229 118.605 57.8637 115.84 59.8594C109.961 64.0892 103.417 66.2148 96.1885 66.2148C88.9595 66.2148 82.4596 64.1106 76.6133 59.8916C73.859 57.896 71.42 55.4774 69.4277 52.7227H69.4385C65.2252 46.9092 63.1133 40.4231 63.1133 33.2539C63.1133 26.0847 65.2251 19.5766 69.4385 13.7197C71.4307 10.9542 73.8697 8.50347 76.6348 6.49707C82.5029 2.24553 89.0247 0.108439 96.1992 0.108398ZM339.349 0.119141C346.491 0.119171 353.002 2.23404 358.881 6.45312C361.657 8.4487 364.117 10.9005 366.131 13.666C370.398 19.5336 372.533 26.1391 372.533 33.2539C372.533 40.3687 370.42 46.8329 366.207 52.668C364.215 55.4336 361.765 57.8745 359 59.8701C353.121 64.0999 346.556 66.2148 339.359 66.2148C332.163 66.2148 325.642 64.1211 319.807 59.9131C317.042 57.9284 314.614 55.4987 312.61 52.7549C308.375 46.9307 306.263 40.4229 306.263 33.2539C306.263 26.0848 308.375 19.5658 312.599 13.709C314.591 10.9324 317.041 8.49185 319.807 6.48535C325.675 2.24478 332.207 0.119183 339.349 0.119141ZM160.893 0.118164C174.371 0.118164 185.4 11.1052 185.411 24.5322C185.411 37.9705 174.371 48.958 160.893 48.958H153.783V66.2139H136.375V0.118164H160.893ZM232.235 0V14.2305L208.545 14.3711V25.8037H230.061V40.0225H208.545V41.4971C208.545 47.2997 213.281 52.0176 219.105 52.0176L229.967 51.9111L226.207 66.085L215.97 66.0967C202.252 66.0967 191.136 55.0224 191.136 41.3564V0H232.235ZM339.359 6.48535C333.6 6.48542 328.298 8.21051 323.584 11.627C321.331 13.2646 319.371 15.2277 317.749 17.4727C314.363 22.1798 312.643 27.4732 312.643 33.2432C312.643 39.013 314.363 44.306 317.76 48.9805C319.382 51.2037 321.341 53.1565 323.584 54.7725C328.265 58.1453 333.557 59.8593 339.359 59.8594C345.162 59.8593 350.498 58.135 355.212 54.7402C357.465 53.1242 359.425 51.16 361.047 48.915H361.036C364.422 44.2407 366.142 39.0237 366.143 33.2432C366.143 27.4624 364.411 22.1476 360.981 17.4297C359.348 15.1847 357.378 13.2216 355.113 11.5947C350.399 8.19994 345.119 6.48538 339.359 6.48535ZM257.692 12.8955C262.058 10.3752 266.847 9.3513 271.931 9.86035C273.093 9.97852 274.255 10.1839 275.378 10.4746L273.342 17.8994L273.34 17.876C269.088 16.9122 265.239 17.4308 261.543 19.5645C257.847 21.6983 255.422 24.8385 254.262 28.9902C253.101 33.1419 253.628 37.1461 255.852 40.9971C257.316 43.5331 259.296 45.4834 261.799 46.8564C264.301 48.2295 266.923 48.8946 269.646 48.8633C272.368 48.8319 274.996 48.092 277.249 46.791C279.502 45.49 281.317 43.7542 282.711 41.5967C284.1 39.4298 284.895 37.1287 285.084 34.6904L273.959 41.1133L271.117 36.1914L291.304 24.5371C291.965 26.1839 292.435 27.8911 292.692 29.6211C292.991 31.553 293.032 33.5838 292.816 35.6494C292.563 38.0625 291.939 40.4015 290.943 42.6172C288.842 47.2741 285.528 50.9403 281.125 53.4824C276.722 56.0246 271.938 57.0584 266.879 56.5479C264.477 56.3066 262.135 55.6921 259.934 54.709C255.295 52.6406 251.658 49.3679 249.125 44.9814C246.593 40.5951 245.571 35.7992 246.083 30.7197C246.337 28.3065 246.955 25.958 247.951 23.7422C250.032 19.0718 253.327 15.4159 257.692 12.8955ZM339.356 9.73926C344.397 9.73926 349.057 11.247 353.205 14.2295H353.194C355.176 15.6502 356.907 17.375 358.333 19.3379C361.349 23.4917 362.873 28.2208 362.873 33.2422C362.873 38.2638 361.37 42.8961 358.387 47.0176C356.972 48.9804 355.251 50.6828 353.292 52.1035C349.144 55.0862 344.441 56.6055 339.356 56.6055C334.272 56.6054 329.602 55.1084 325.486 52.1367C323.527 50.7268 321.806 49.0234 320.391 47.0713C317.408 42.9608 315.895 38.307 315.895 33.2422C315.895 28.1774 317.408 23.5022 320.391 19.3701C321.817 17.4071 323.527 15.6825 325.497 14.2617C329.645 11.2575 334.316 9.73932 339.356 9.73926ZM409.564 17.3867C404.001 17.1699 399.439 19.4045 395.879 24.0791C394.453 25.9445 393.56 28.1792 393.244 30.5C392.515 35.9877 393.996 40.5866 397.687 44.3066C400.767 47.4084 404.491 48.9599 408.835 48.96C413.059 48.9599 417.164 47.2347 420.114 44.2197H420.104C423.119 41.1397 424.632 37.5602 424.632 33.168C424.632 28.7755 423.075 25.0334 419.962 21.9424C417.197 19.1984 413.462 17.5386 409.564 17.3867ZM96.9502 17.3857C91.3762 17.169 86.8147 19.4037 83.2656 24.0781C81.8503 25.9436 80.9466 28.178 80.6309 30.499C79.8906 35.9869 81.3709 40.5856 85.0723 44.3057C88.1532 47.4074 91.8661 48.9589 96.2207 48.959C100.575 48.9589 104.55 47.2238 107.5 44.2197C110.516 41.1395 112.029 37.4619 112.029 33.167H112.019C112.019 28.7854 110.461 25.0433 107.348 21.9414C104.582 19.1975 100.848 17.5377 96.9502 17.3857ZM340.086 17.3857C334.523 17.1689 329.96 19.4037 326.4 24.0781C324.974 25.9434 324.081 28.1783 323.766 30.499C323.036 35.9867 324.518 40.5856 328.208 44.3057C331.289 47.4075 335.013 48.9589 339.356 48.959C343.581 48.959 347.685 47.2231 350.636 44.2188C353.651 41.1386 355.165 37.5594 355.165 33.167C355.165 28.7747 353.597 25.0324 350.483 21.9414C347.718 19.1976 343.983 17.5376 340.086 17.3857ZM153.795 31.6045H160.893V31.6152C164.746 31.6152 167.991 28.3832 167.991 24.5439C167.991 20.7047 164.736 17.4717 160.893 17.4717H153.795V31.6045ZM266.651 28.46L266.643 28.4658L266.646 28.4512L266.651 28.46Z" fill="currentColor"/></symbol><symbol id="ic-guide" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 7C11.4477 7 11 7.44772 11 8C11 8.55228 11.4477 9 12 9C12.5523 9 13 8.55228 13 8C13 7.44772 12.5523 7 12 7Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M12 16.75C11.5858 16.75 11.25 16.4142 11.25 16L11.25 11C11.25 10.5858 11.5858 10.25 12 10.25C12.4142 10.25 12.75 10.5858 12.75 11L12.75 16C12.75 16.4142 12.4142 16.75 12 16.75Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M12 3.3C16.8049 3.3 20.7 7.19512 20.7 12C20.7 16.8049 16.8049 20.7 12 20.7C7.19512 20.7 3.3 16.8049 3.3 12C3.3 7.19512 7.19512 3.3 12 3.3ZM12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2Z" fill="currentColor"/></symbol><symbol id="ic-home" viewBox="0 0 24 24"><path d="M10.29 3.40041C11.2914 2.6053 12.7086 2.6053 13.71 3.40041L21.4668 9.56056C21.6872 9.73586 21.7911 10.0198 21.7353 10.2959C21.6795 10.5721 21.4735 10.7942 21.2021 10.8701L19.9102 11.2295L19.3428 19.1953C19.2402 20.6346 18.0425 21.75 16.5996 21.75H7.40039C5.95747 21.75 4.75981 20.6346 4.65722 19.1953L4.08887 11.2295L2.79785 10.8701C2.52651 10.7942 2.32048 10.5721 2.26465 10.2959C2.20892 10.0198 2.31279 9.73586 2.5332 9.56056L10.29 3.40041ZM12.7773 4.57521C12.3221 4.2137 11.6779 4.2137 11.2227 4.57521L4.61719 9.82033L5.00195 9.92775L5.1123 9.96779C5.35874 10.0805 5.52814 10.3203 5.54785 10.5967L6.15332 19.0889C6.19995 19.7431 6.74452 20.25 7.40039 20.25H16.5996C17.2555 20.25 17.8 19.7431 17.8467 19.0889L18.4521 10.5967L18.4697 10.4805C18.5309 10.2166 18.7312 10.0023 18.998 9.92775L19.3818 9.82033L12.7773 4.57521Z" fill="currentColor"/><path d="M13 14.25C13.4142 14.25 13.75 14.5858 13.75 15C13.75 15.4142 13.4142 15.75 13 15.75H11C10.5858 15.75 10.25 15.4142 10.25 15C10.25 14.5858 10.5858 14.25 11 14.25H13Z" fill="currentColor"/></symbol><symbol id="ic-site" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 13.5C10.6193 13.5 9.5 12.3807 9.5 11C9.5 9.61929 10.6193 8.5 12 8.5C13.3807 8.5 14.5 9.61929 14.5 11C14.5 12.3807 13.3807 13.5 12 13.5ZM12 15C14.2091 15 16 13.2091 16 11C16 8.79086 14.2091 7 12 7C9.79086 7 8 8.79086 8 11C8 13.2091 9.79086 15 12 15Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M15.5035 17.6289C17.7175 15.6609 19.5 13.2998 19.5 11C19.5 6.85786 16.1421 3.5 12 3.5C7.85786 3.5 4.5 6.85786 4.5 11C4.5 13.2998 6.28253 15.6609 8.49655 17.6289C9.55546 18.5701 10.6213 19.3406 11.4258 19.8769C11.6381 20.0185 11.8313 20.1431 12 20.2495C12.1687 20.1431 12.3619 20.0185 12.5742 19.8769C13.3787 19.3406 14.4445 18.5701 15.5035 17.6289ZM12 22C12 22 3 17 3 11C3 6.02944 7.02944 2 12 2C16.9706 2 21 6.02944 21 11C21 17 12 22 12 22Z" fill="currentColor"/></symbol><symbol id="ic-login" viewBox="0 0 24 24"><path d="M19.375 12C19.375 7.85786 16.0171 4.5 11.875 4.5C7.73286 4.5 4.375 7.85786 4.375 12C4.375 16.1421 7.73286 19.5 11.875 19.5V21C6.90444 21 2.875 16.9706 2.875 12C2.875 7.02944 6.90444 3 11.875 3C16.8456 3 20.875 7.02944 20.875 12C20.875 16.9706 16.8456 21 11.875 21V19.5C16.0171 19.5 19.375 16.1421 19.375 12Z" fill="currentColor"/><path d="M8.88477 11C9.43705 11 9.88477 11.4477 9.88477 12C9.88477 12.5523 9.43705 13 8.88477 13H8.875C8.32272 13 7.875 12.5523 7.875 12C7.875 11.4477 8.32272 11 8.875 11H8.88477Z" fill="currentColor"/><path d="M14.8848 11C15.4371 11 15.8848 11.4477 15.8848 12C15.8848 12.5523 15.4371 13 14.8848 13H14.875C14.3227 13 13.875 12.5523 13.875 12C13.875 11.4477 14.3227 11 14.875 11H14.8848Z" fill="currentColor"/></symbol><symbol id="ic-order" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M19 3.5C19.2761 3.5 19.5 3.72386 19.5 4V20C19.5 20.2761 19.2761 20.5 19 20.5H5C4.72386 20.5 4.5 20.2761 4.5 20V4C4.5 3.72386 4.72386 3.5 5 3.5H19ZM5 2C3.89543 2 3 2.89543 3 4V20C3 21.1046 3.89543 22 5 22H19C20.1046 22 21 21.1046 21 20V4C21 2.89543 20.1046 2 19 2H5Z" fill="currentColor"/><rect x="7" y="9" width="10" height="1.5" rx="0.75" fill="currentColor"/><rect x="7" y="14" width="7" height="1.5" rx="0.75" fill="currentColor"/></symbol><symbol id="ic-system" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.12596 1.63875C7.44153 2.10503 5.92411 2.97047 4.68159 4.1258C4.43895 4.35142 4.3731 4.70952 4.51961 5.00669C4.6669 5.30545 4.75 5.64197 4.75 6.00005C4.75 7.24269 3.74264 8.25005 2.5 8.25005L2.4686 8.24983C2.13705 8.24509 1.84173 8.45864 1.74236 8.77499C1.42227 9.79403 1.25 10.8776 1.25 12C1.25 12.7409 1.32505 13.465 1.46821 14.1649C1.54518 14.5412 1.89405 14.7986 2.27634 14.761C2.34989 14.7538 2.42449 14.75 2.5 14.75C3.74264 14.75 4.75 15.7574 4.75 17C4.75 17.5532 4.55139 18.0579 4.22072 18.4498C3.97299 18.7434 3.98716 19.1768 4.25353 19.4536C5.52229 20.7719 7.12545 21.7678 8.92789 22.3045C9.31927 22.421 9.73194 22.203 9.85629 21.814C10.1465 20.906 10.9977 20.25 12 20.25C13.0023 20.25 13.8535 20.906 14.1437 21.814C14.2681 22.203 14.6807 22.421 15.0721 22.3045C16.8745 21.7678 18.4777 20.7719 19.7465 19.4536C20.0128 19.1768 20.027 18.7435 19.7793 18.4499C19.4486 18.0579 19.25 17.5532 19.25 17C19.25 15.7574 20.2574 14.75 21.5 14.75C21.5755 14.75 21.6501 14.7538 21.7237 14.761C22.1059 14.7986 22.4548 14.5412 22.5318 14.1649C22.6749 13.465 22.75 12.7409 22.75 12C22.75 10.8776 22.5777 9.79403 22.2576 8.775C22.1583 8.45864 21.8629 8.24509 21.5314 8.24983L21.5 8.25005C20.2574 8.25005 19.25 7.24269 19.25 6.00005C19.25 5.64197 19.3331 5.30545 19.4804 5.00669C19.6269 4.70952 19.5611 4.35142 19.3184 4.1258C18.0759 2.97047 16.5585 2.10503 14.874 1.63875C14.5307 1.5437 14.1678 1.70335 14.0059 2.02074C13.6328 2.75197 12.8739 3.25006 12 3.25006C11.1261 3.25006 10.3672 2.75197 9.99413 2.02074C9.83221 1.70335 9.46935 1.5437 9.12596 1.63875ZM6.08276 4.88997C6.93823 4.17716 7.92382 3.6162 8.9982 3.24781C9.68159 4.15903 10.7713 4.75006 12 4.75006C13.2287 4.75006 14.3184 4.15903 15.0018 3.24781C16.0762 3.6162 17.0618 4.17716 17.9172 4.88998C17.8085 5.24129 17.75 5.61427 17.75 6.00005C17.75 7.8895 19.1474 9.45257 20.9651 9.71218C21.151 10.4432 21.25 11.2096 21.25 12C21.25 12.4294 21.2208 12.8516 21.1643 13.2649C19.2505 13.4346 17.75 15.0421 17.75 17C17.75 17.667 17.9246 18.2942 18.2303 18.8372C17.3735 19.6185 16.37 20.2404 15.2664 20.657C14.6229 19.519 13.402 18.75 12 18.75C10.598 18.75 9.37707 19.519 8.73363 20.657C7.63003 20.2404 6.62645 19.6185 5.76971 18.8373C6.0754 18.2942 6.25 17.667 6.25 17C6.25 15.0421 4.74948 13.4346 2.83566 13.2649C2.7792 12.8516 2.75 12.4294 2.75 12C2.75 11.2096 2.84898 10.4432 3.03493 9.71218C4.85261 9.45258 6.25 7.8895 6.25 6.00005C6.25 5.61427 6.19151 5.24129 6.08276 4.88997Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M7.75 12C7.75 14.3472 9.65279 16.25 12 16.25C14.3472 16.25 16.25 14.3472 16.25 12C16.25 9.65279 14.3472 7.75 12 7.75C9.65279 7.75 7.75 9.65279 7.75 12ZM12 9.25C13.5188 9.25 14.75 10.4812 14.75 12C14.75 13.5188 13.5188 14.75 12 14.75C10.4812 14.75 9.25 13.5188 9.25 12C9.25 10.4812 10.4812 9.25 12 9.25Z" fill="currentColor"/></symbol></svg>
+
+<!-- ============ 顶栏 ============ -->
+<div class="topbar">
+  <div class="logo">
+    <span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 19l5-8 4 5 3-4 6 7z" fill="#fff"/><circle cx="17.5" cy="7" r="2.1" fill="#fff"/></svg></span>
+    HOPEGOO山海
+  </div>
+  <div class="hb"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+  <div class="scope">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 19l5-8 4 5 3-4 6 7z" fill="#00C868"/></svg>
+    山海后台 <span style="color:var(--ts);font-size:11px;">▾</span>
+  </div>
+  <div class="right">
+    <span class="site"><span class="flag">✦</span> 香港站点 <span style="color:var(--ts);font-size:11px;">▾</span></span>
+    <span class="ic" title="语言"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><path d="M4 5h7M7.5 5c0 5-2 8-4 9M5 9c.7 2.2 2.4 4 4.5 4.8"/><path d="M12 19l3.2-8 3.3 8M13.3 16h4.4"/></svg></span>
+    <span class="ic" title="全屏"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+    <span class="avatar">🧑‍💼</span>
+  </div>
+</div>
+
+<!-- ============ 固定侧边导航 ============ -->
+<aside class="sidebar">
+  <nav class="menu">
+    <!-- 唯一可交互入口：站点配置引导 -->
+    <div class="m-item active cur" onclick="openGuide()">
+      <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></svg></span>
+      站点配置引导
+    </div>
+
+    <div class="m-group">
+      <div class="m-item" onclick="toggleGroup(this)">
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+        站点首页配置 <span class="chev">▾</span>
+      </div>
+      <div class="submenu">
+        <div class="sub-item">全模块配置</div><div class="sub-item">站点模块配置</div>
+        <div class="sub-item">APP首页模块管理</div><div class="sub-item">APP首页业务入口</div>
+        <div class="sub-item">APP超平特惠</div><div class="sub-item">APP用户专区</div>
+        <div class="sub-item">APP首页G-Coins专区</div><div class="sub-item">APP首页Feed流</div>
+        <div class="sub-item">首页酒店推荐</div><div class="sub-item">首页玩乐推荐</div><div class="sub-item">首页机票推荐</div>
+      </div>
+    </div>
+
+    <div class="m-group">
+      <div class="m-item" onclick="toggleGroup(this)">
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg></span>
+        站点基础配置 <span class="chev">▾</span>
+      </div>
+      <div class="submenu">
+        <div class="sub-item">条款信息管理</div><div class="sub-item">增信管理</div><div class="sub-item">站点默认区号</div>
+      </div>
+    </div>
+
+    <div class="m-group">
+      <div class="m-item" onclick="toggleGroup(this)">
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11v6"/><path d="M19 13h2"/><path d="M2 21a8 8 0 0 1 12.868-6.349"/><circle cx="10" cy="8" r="5"/><circle cx="19" cy="19" r="2"/></svg></span>
+        登录方式配置 <span class="chev">▾</span>
+      </div>
+      <div class="submenu">
+        <div class="sub-item">登录方式管理</div><div class="sub-item">手机验证码区号</div>
+        <div class="sub-item">图形验证开关</div><div class="sub-item">登录注册拦截</div>
+      </div>
+    </div>
+
+    <div class="m-group">
+      <div class="m-item" onclick="toggleGroup(this)">
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span>
+        站点订单中心配置 <span class="chev">▾</span>
+      </div>
+      <div class="submenu">
+        <div class="sub-item">订单业务配置</div><div class="sub-item">交叉推荐管理</div>
+      </div>
+    </div>
+
+    <div class="m-group">
+      <div class="m-item" onclick="toggleGroup(this)">
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></span>
+        系统管理 <span class="chev">▾</span>
+      </div>
+      <div class="submenu">
+        <div class="sub-item">用户站点配置</div><div class="sub-item">站点成员管理</div>
+      </div>
+    </div>
+  </nav>
+  <div class="sb-foot"><span>«</span><span>📌</span></div>
+</aside>
+
+<!-- ============ 主内容 ============ -->
+<main class="main">
+  <!-- 首页 -->
+  <div id="home-content" class="home">
+    <div class="stars" id="stars"></div>
+    <div class="home-inner">
+      <div class="hg-logo"><svg viewBox="0 0 442 67"><use href="#hg-logo"/></svg></div>
+      <div class="slogan">
+        <span class="cn">奔赴山海</span><span class="dv"></span><span class="fu">向未来</span>
+      </div>
+      <div class="sub">科技赋能 · 连接全球 · 共创价值</div>
+      <div class="cards">
+        <div class="feat">
+          <div class="fic"><svg width="38" height="38" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div>
+          <h3>全球化布局</h3><p>覆盖多个国家和地区，助力企业出海</p>
+        </div>
+        <div class="feat">
+          <div class="fic"><svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></div>
+          <h3>科技创新</h3><p>前沿技术驱动，打造智能化解决方案</p>
+        </div>
+        <div class="feat">
+          <div class="fic"><svg width="38" height="38" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5M3 16.5l9 5 9-5"/></svg></div>
+          <h3>专业服务</h3><p>7×24小时全天候服务，保障业务稳定</p>
+        </div>
+      </div>
+      <div class="promo">
+        <div class="pt">
+          <h2>🚀 新站点上线不知道配哪些功能？</h2>
+          <p>点击查看<a href="https://toca.17u.cn/cloud?fid=0b62de529ef94411922ec100ead2d043" target="_blank" style="color:#fff;font-weight:700;text-decoration:underline;">【站点配置攻略】</a>，手把手带你完成基础、页面、运营等全部必配项配置，快速上线！</p>
+        </div>
+        <button class="pbtn" onclick="openGuide()">开始配置攻略</button>
+      </div>
+    </div>
+    <svg class="hills" viewBox="0 0 1440 150" preserveAspectRatio="none">
+      <path d="M0 110 L240 55 L420 100 L640 35 L840 92 L1080 45 L1280 98 L1440 65 L1440 150 L0 150 Z" fill="#D9F2E3" opacity=".75"/>
+      <path d="M0 132 L200 90 L460 122 L700 75 L960 118 L1200 85 L1440 114 L1440 150 L0 150 Z" fill="#BFEBCF" opacity=".75"/>
+    </svg>
+  </div>
+
+  <!-- 配置引导（向导）：与后台一致的 Element 业务页风格 -->
+  <div id="wizard-content" class="adminpage hidden">
+    <div class="pg-head">
+      <div class="pg-title">站点配置引导</div>
+      <div class="pg-sub">按照以下步骤完成站点上线前的全部必配项配置，提升开站效率。查看<a href="https://toca.17u.cn/cloud?fid=0b62de529ef94411922ec100ead2d043" target="_blank" style="color:var(--primary);text-decoration:underline;">【站点配置攻略】</a></div>
+    </div>
+    <div class="box steps-box"><div class="el-steps" id="stepper"></div></div>
+    <div class="wz-row">
+      <div class="box main-box">
+        <div class="box-hd" id="panel-title"></div>
+        <div class="box-bd" id="panel-body"></div>
+        <div class="box-ft" id="panel-footer"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+/* ---------- 步骤数据 ---------- */
+const STEPS = [
+  {key:'s1', num:'1',  label:'基础信息', phase:1, title:'1. 基础信息配置',
+   blocks:[
+     {type:'fields', items:[{label:'站点',value:'香港（HK）'},{label:'默认语言',value:'zh-hk'},{label:'默认币种',value:'HKD'},{label:'时区',value:'UTC+8（香港时区）'}]},
+     {type:'config', name:'站点默认区号', badge:'req', desc:'调用区号选择组件时默认展示的国家及区号。'},
+   ]},
+  {key:'s21', num:'2.1', label:'首页', phase:2, title:'2.1 首页配置',
+   blocks:[
+     {type:'config', name:'全模块配置', badge:'opt', desc:'当前 App 所有站点首页支持的模块组件池，若无新增模块可不配。'},
+     {type:'config', name:'站点模块配置', badge:'req', desc:'本站点 App 首页需支持的模块组件池。'},
+     {type:'config', name:'App 首页模块管理', badge:'req', desc:'本站点各语言下 App 首页对客展示的模块及顺序。'},
+     {type:'config', name:'首页业务入口', badge:'req', desc:'本站点各语言下 App\\PC\\M 站首页金刚位展示的业务及顺序。'},
+     {type:'chips', title:'选配模块（点击直达配置）：',
+       items:['APP超平特惠','APP用户专区','APP首页G-Coins专区','APP首页Feed流','首页酒店推荐','首页玩乐推荐','首页机票推荐','增信管理'],
+       note:'说明：若站点模块配置中有选对应模块，则需在对应配置中完成展示内容的配置；其中酒店、玩乐、机票、增信均为多端配置，其余仅为 App 配置。'},
+   ]},
+  {key:'s22', num:'2.2', label:'登录注册', phase:2, title:'2.2 登录注册配置',
+   blocks:[
+     {type:'config', name:'登录方式配置', badge:'req', desc:'本站点 App\\PC\\M 站支持的登录注册方式。'},
+     {type:'config', name:'手机验证码配置', badge:'req', desc:'本站点支持手机号方式时可以接收到验证码的区号配置。'},
+     {type:'chips', title:'选配模块：', items:['图形验证开关','登录注册拦截']},
+   ]},
+  {key:'s23', num:'2.3', label:'订单中心', phase:2, title:'2.3 订单中心配置',
+   blocks:[
+     {type:'config', name:'订单业务配置', badge:'req', desc:'本站点App\\PC\\M站订单列表可露出的业务及其tab配置。'},
+     {type:'chips', title:'选配模块：', items:['交叉推荐管理']},
+   ]},
+  {key:'s24', num:'2.4', label:'个人中心', phase:2, title:'2.4 个人中心配置',
+   blocks:[{type:'chips', title:'选配模块：', items:['个人中心会员卡片','邀请好友裂变活动']}]},
+  {key:'s25', num:'2.5', label:'客服页面', phase:2, title:'2.5 客服页面配置',
+   blocks:[
+     {type:'config', name:'FAQ 管理', badge:'req', desc:'客服页常见问题配置。'},
+     {type:'config', name:'站点客服电话配置', badge:'req', desc:'本站点的专属客服电话。'},
+     {type:'config', name:'联系方式配置', badge:'opt', desc:'分平台分语言控制电话客服入口显隐及支持的致电方式。'},
+   ]},
+  {key:'s3', num:'3', label:'站内运营', phase:3, title:'3. 站内运营配置',
+   blocks:[
+     {type:'subhead', text:'1. 会员中心'},
+     {type:'config', name:'权益商品', badge:'req', desc:'本站点全部会员等级受支持的会员权益池。'},
+     {type:'config', name:'权益等级', badge:'req', desc:'App 会员中心各会员等级展示的会员权益。'},
+     {type:'chips', title:'选配模块：', items:['会员奖励']},
+     {type:'subhead', text:'2. 积分页面'},
+     {type:'chips', title:'选配模块：', items:['会员签到','积分兑券','积分商城','积分任务','多倍卡']},
+     {type:'subhead', text:'3. 常用能力'},
+     {type:'config', name:'Banner 位', badge:'opt', desc:'各平台各页面 banner 位配置。'},
+     {type:'config', name:'弹窗', badge:'opt', desc:'各平台各页面弹窗配置。'},
+   ]},
+  {key:'s4', num:'4', label:'活动搭建', phase:4, title:'4. 活动搭建',
+   blocks:[{type:'config', name:'活动搭建', badge:'opt', desc:'通过各类型活动组件灵活进行活动落地页自主搭建。'}]},
+];
+
+const GUIDE = [
+  {num:'1', title:'基础信息配置', sub:'设置站点的基础信息'},
+  {num:'2', title:'页面配置', sub:'自定义站点页面内容',
+     subItems:[{key:'s21',label:'2.1 首页'},{key:'s22',label:'2.2 登录注册'},{key:'s23',label:'2.3 订单中心'},{key:'s24',label:'2.4 个人中心'},{key:'s25',label:'2.5 客服页面'}]},
+  {num:'3', title:'站内运营配置', sub:'配置运营相关参数'},
+  {num:'4', title:'活动搭建', sub:'搭建活动落地页'},
+];
+
+let current = 0;
+
+function renderStepper(){
+  document.getElementById('stepper').innerHTML = STEPS.map((s,i)=>{
+    const cls = i<current?'done':(i===current?'active':'');
+    const line = i<STEPS.length-1 ? `<div class="line"></div>` : '';
+    return `<div class="stp ${cls}"><div class="dot" onclick="goStep(${i})"><span class="circle">${i<current?'✓':(i+1)}</span><span class="lbl">${s.label}</span></div>${line}</div>`;
+  }).join('');
+}
+function renderBody(){
+  const s = STEPS[current];
+  document.getElementById('panel-title').textContent = (current+1) + '. ' + s.title.replace(/^[\d.]+\s*/, '');
+  document.getElementById('panel-body').innerHTML = s.blocks.map(b=>{
+    if(b.type==='fields') return `<div class="fields">`+b.items.map(f=>`<div class="fld"><label>${f.label}</label><div class="val">${f.value}</div></div>`).join('')+`</div>`;
+    if(b.type==='config'){
+      const bd = b.badge==='req'?'<span class="tag req">必配</span>':'<span class="tag opt">选配</span>';
+      return `<div class="crow"><div class="info"><div class="nm">${b.name} ${bd}</div><div class="desc">${b.desc}</div></div>${cfgBtn(b.name,'el-btn el-btn--sm','去配置')}</div>`;
+    }
+    if(b.type==='subhead') return `<div class="subhead">${b.text}</div>`;
+    if(b.type==='chips') return `<div class="chipbox"><div class="ct">${b.title}</div><div class="chips">`+b.items.map(c=>cfgBtn(c,'chip',c)).join('')+`</div>`+(b.note?`<div class="note">${b.note}</div>`:'')+`</div>`;
+    return '';
+  }).join('');
+  const prev = current>0 ? `<button class="el-btn" onclick="goStep(${current-1})">上一步</button>` : '';
+  let next = '';
+  if(current<STEPS.length-1){ next=`<button class="el-btn el-btn--primary" onclick="goStep(${current+1})">下一步</button>`; }
+  document.getElementById('panel-footer').innerHTML = prev+next;
+}
+function renderGuide(){
+  const phase = STEPS[current].phase, curKey = STEPS[current].key;
+  let html = `<h3>配置指引</h3><div class="gd">按照以下步骤完成站点配置，提升站点上线效率。</div>`;
+  GUIDE.forEach(g=>{
+    const gp = parseInt(g.num), cls = gp<phase?'done':(gp===phase?'active':'');
+    html += `<div class="gstep ${cls}"><div class="gc">${gp<phase?'✓':g.num}</div><div class="gtx"><div class="gt">${g.title}</div><div class="gs">${g.sub}</div></div></div>`;
+    if(g.subItems && gp<=phase){
+      html += `<div class="gsubs">`+g.subItems.map(si=>{
+        const order=STEPS.findIndex(x=>x.key===si.key), c=order<current?'done':(si.key===curKey?'active':'');
+        return `<div class="gsub ${c}" onclick="goStep(${order})"><span class="d"></span>${si.label}</div>`;
+      }).join('')+`</div>`;
+    }
+  });
+  document.getElementById('guide').innerHTML = html;
+}
+function render(){ renderStepper(); renderBody(); window.scrollTo({top:0,behavior:'smooth'}); }
+function goStep(i){ if(i<0||i>=STEPS.length) return; current=i; render(); }
+
+/* 侧栏：站点配置引导（唯一交互入口） */
+function openGuide(){
+  document.querySelectorAll('.sidebar .m-item').forEach(m=>m.classList.remove('active'));
+  document.querySelector('.sidebar .m-item.cur').classList.add('active');
+  document.getElementById('home-content').classList.add('hidden');
+  document.getElementById('wizard-content').classList.remove('hidden');
+  document.querySelector('.main').style.background='var(--page)';
+  current=0; render();
+}
+/* 二级菜单展开/收起（手风琴） */
+function toggleGroup(el){
+  const g = el.parentElement, was = g.classList.contains('open');
+  document.querySelectorAll('.sidebar .m-group').forEach(x=>x.classList.remove('open'));
+  if(!was) g.classList.add('open');
+}
+
+/* ===== 配置项跳转地址：唯一数据源 =====
+   后台按钮链接地址变更时，只需在此处更新，引导中的所有链接会自动同步。 */
+const LINK_BASE = 'https://ms.t.hopegoo.com/subAppView/mountain/#/';
+const CONFIG_LINKS = {
+  '站点默认区号':LINK_BASE+'base/areaCode',
+  '全模块配置':LINK_BASE+'home/allModules',
+  '站点模块配置':LINK_BASE+'home/siteModules',
+  'App 首页模块管理':LINK_BASE+'home/appHomeModule',
+  '首页业务入口':LINK_BASE+'home/navGrid',
+  '登录方式配置':LINK_BASE+'login/methods',
+  '手机验证码配置':LINK_BASE+'login/smsAreaCode',
+  '订单业务配置':LINK_BASE+'order/business',
+  'FAQ 管理':LINK_BASE+'service/faq',
+  '站点客服电话配置':LINK_BASE+'service/tel',
+  '联系方式配置':LINK_BASE+'service/contact',
+  '权益商品':LINK_BASE+'member/benefitGoods',
+  '权益等级':LINK_BASE+'member/benefitLevel',
+  'Banner 位':LINK_BASE+'ops/banner',
+  '弹窗':LINK_BASE+'ops/popup',
+  '活动搭建':LINK_BASE+'activity/builder',
+};
+function linkOf(name){ return CONFIG_LINKS[name] || (LINK_BASE+'feature/'+encodeURIComponent(name)); }
+
+/* 无权限名单（后端权限位驱动；此处为演示） */
+const NO_PERMISSION = ['全模块配置','登录注册拦截'];
+const NOPERM_MSG = '您暂无权限访问此功能，请联系管理员申请权限';
+
+/* 生成跳转按钮：无权限项加 no-perm（hover 提示）+ data-tip */
+function cfgBtn(name, baseCls, label){
+  const np = NO_PERMISSION.includes(name);
+  const cls = baseCls + (np?' no-perm':'');
+  const tip = np?` data-tip="${NOPERM_MSG}"`:'';
+  return `<button class="${cls}"${tip} onclick="goConfig('${name.replace(/'/g,'')}')">${label}</button>`;
+}
+
+/* 点击：有权限 → 新开网页跳转；无权限 → 不跳转，弹 toast */
+function goConfig(name){
+  if(NO_PERMISSION.includes(name)){ toast(NOPERM_MSG); return; }
+  window.open(linkOf(name), '_blank');
+}
+
+function toast(msg){
+  const w=document.getElementById('toast-wrap'), t=document.createElement('div');
+  t.className='toast';
+  t.innerHTML='<span class="ti">!</span><span>'+msg+'</span>';
+  w.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='.3s';setTimeout(()=>t.remove(),300);},2600);
+}
+
+/* 锚定按钮上方的深色气泡提示（带箭头），自动避让视口边缘，不会被遮挡 */
+(function(){
+  const tip=document.createElement('div'); tip.className='cursor-tip';
+  const txt=document.createElement('span');
+  const arrow=document.createElement('span'); arrow.className='ct-arrow';
+  tip.appendChild(txt); tip.appendChild(arrow);
+  document.body.appendChild(tip);
+  let curBtn=null;
+
+  function position(btn){
+    const r=btn.getBoundingClientRect();
+    const edge=12, gap=10, half=7;          // half = 箭头半宽
+    const tw=tip.offsetWidth, th=tip.offsetHeight, vw=innerWidth, vh=innerHeight;
+    const cx=r.left+r.width/2, cy=r.top+r.height/2;
+    tip.classList.remove('pl-top','pl-bottom','pl-left','pl-right');
+    arrow.style.left=''; arrow.style.top='';
+
+    const horizFits = (cx - tw/2 >= edge) && (cx + tw/2 <= vw - edge);
+    const topRoom    = r.top - th - gap >= edge;
+    const bottomRoom = r.bottom + th + gap <= vh - edge;
+
+    if(horizFits && (topRoom || bottomRoom)){
+      // 上/下方居中放置（水平不超界时优先），箭头朝按钮中心
+      const up = topRoom;
+      tip.classList.add(up?'pl-top':'pl-bottom');
+      const left = Math.max(edge, Math.min(cx - tw/2, vw - tw - edge));
+      const top  = up ? (r.top - th - gap) : (r.bottom + gap);
+      tip.style.left=left+'px'; tip.style.top=top+'px';
+      const ax=Math.max(16, Math.min(cx-left, tw-16));
+      arrow.style.left=(ax-half)+'px';
+    }else{
+      // 侧边放置：靠右的按钮把气泡放到左侧（向空白区伸展），不再怼边
+      const placeLeft = (r.left - tw - gap >= edge) || (r.right + tw + gap > vw - edge);
+      tip.classList.add(placeLeft?'pl-left':'pl-right');
+      const left = placeLeft ? (r.left - tw - gap) : (r.right + gap);
+      const top  = Math.max(edge, Math.min(cy - th/2, vh - th - edge));
+      tip.style.left=Math.max(edge, Math.min(left, vw - tw - edge))+'px';
+      tip.style.top=top+'px';
+      const ay=Math.max(16, Math.min(cy-top, th-16));
+      arrow.style.top=(ay-half)+'px';
+    }
+  }
+  function show(btn){ curBtn=btn; txt.textContent=btn.getAttribute('data-tip')||NOPERM_MSG; tip.classList.add('show'); position(btn); }
+  function hide(){ curBtn=null; tip.classList.remove('show'); }
+
+  document.addEventListener('mouseover',e=>{
+    const btn=e.target.closest && e.target.closest('.no-perm');
+    if(btn && btn!==curBtn) show(btn);
+  });
+  document.addEventListener('mouseout',e=>{
+    const btn=e.target.closest && e.target.closest('.no-perm');
+    if(btn){ const to=e.relatedTarget; if(!to || !(to.closest && to.closest('.no-perm'))) hide(); }
+  });
+  window.addEventListener('scroll',()=>{ if(curBtn) position(curBtn); }, true);
+  window.addEventListener('resize',()=>{ if(curBtn) position(curBtn); });
+})();
+
+/* 首页星点 */
+(function(){
+  const wrap=document.getElementById('stars'); if(!wrap) return;
+  for(let i=0;i<28;i++){ const d=document.createElement('div'); d.className='star';
+    const s=2+Math.random()*4; d.style.width=s+'px'; d.style.height=s+'px';
+    d.style.left=(Math.random()*100)+'%'; d.style.top=(Math.random()*82)+'%';
+    d.style.opacity=(0.10+Math.random()*0.25).toFixed(2); wrap.appendChild(d); }
+})();
+</script>
+</body>
+</html>

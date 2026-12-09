@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>夏日海岛游专题数据复盘</title>
+  <style>
+    :root {
+      --bg: #f4f8f6;
+      --card: #ffffff;
+      --ink: #18333a;
+      --muted: #657c80;
+      --line: #dce9e6;
+      --primary: #087f8c;
+      --primary-2: #3bb5a4;
+      --accent: #ffb547;
+      --coral: #ef6f6c;
+      --risk-bg: #fff0ef;
+      --good-bg: #ecfaf5;
+      --note-bg: #eef7fb;
+      --shadow: 0 12px 35px rgba(21, 74, 80, .08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 95% 0%, rgba(59,181,164,.15), transparent 24rem),
+        radial-gradient(circle at 0% 32%, rgba(255,181,71,.10), transparent 22rem),
+        var(--bg);
+      font: 14px/1.7 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .wrap { max-width: 1180px; margin: auto; padding: 28px 24px 72px; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 46px;
+      border-radius: 28px;
+      color: #fff;
+      background: linear-gradient(135deg, #075967 0%, #0b8d91 54%, #50c2a7 100%);
+      box-shadow: var(--shadow);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 310px;
+      height: 310px;
+      right: -90px;
+      top: -140px;
+      border: 46px solid rgba(255,255,255,.09);
+      border-radius: 50%;
+    }
+    .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .16em; opacity: .82; }
+    h1 { margin: 8px 0 8px; font-size: clamp(30px, 5vw, 48px); line-height: 1.18; }
+    .hero p { max-width: 760px; margin: 0; color: rgba(255,255,255,.86); }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 24px; }
+    .pill { padding: 6px 11px; border-radius: 999px; background: rgba(255,255,255,.15); font-size: 12px; }
+    .section { margin-top: 42px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 15px; }
+    h2 { margin: 0; font-size: 23px; line-height: 1.25; }
+    h2::before { content: ""; display: inline-block; width: 6px; height: 22px; margin-right: 10px; border-radius: 9px; background: var(--accent); vertical-align: -3px; }
+    h3 { margin: 0 0 10px; font-size: 17px; }
+    .muted { color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 19px; box-shadow: 0 5px 18px rgba(21,74,80,.04); }
+    .kpi .label { min-height: 44px; color: var(--muted); }
+    .value { margin-top: 3px; font-size: 29px; line-height: 1.25; font-weight: 850; letter-spacing: -.02em; }
+    .unit { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .delta { margin-top: 5px; font-size: 12px; color: var(--primary); }
+    .callouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+    .callout { position: relative; padding-left: 50px; }
+    .callout .num { position: absolute; left: 17px; top: 17px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--primary); font-weight: 800; }
+    .callout.risk { background: var(--risk-bg); border-color: #f3cbc8; }
+    .callout.risk .num { background: var(--coral); }
+    .callout.good { background: var(--good-bg); border-color: #c9eadf; }
+    .chart-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; }
+    .chart-card { min-height: 342px; }
+    .chart-title { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 14px; }
+    .chart-title small { color: var(--muted); }
+    .svg-chart { width: 100%; height: 260px; display: block; overflow: visible; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; color: var(--muted); font-size: 12px; }
+    .dot { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; }
+    .table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 5px 18px rgba(21,74,80,.04); }
+    table { width: 100%; min-width: 850px; border-collapse: collapse; }
+    th, td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    th { position: sticky; top: 0; background: #f0f7f6; color: #3a5b60; font-size: 12px; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    tr.risk-row td { background: #fff6f5; }
+    .tag { display: inline-block; padding: 3px 8px; border-radius: 999px; color: var(--primary); background: #e8f6f5; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .tag.risk { color: #b54242; background: #ffe5e3; }
+    .insight-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 14px; }
+    .reflection { border-top: 4px solid var(--primary-2); }
+    .reflection strong { color: var(--primary); }
+    .scale-chain { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; align-items: stretch; }
+    .scale-step { position: relative; min-height: 126px; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+    .scale-step + .scale-step::before { content: "→"; position: absolute; left: -17px; top: 45px; z-index: 2; color: #8aa3a6; font-weight: 900; }
+    .scale-step.break { border: 2px dashed var(--coral); background: var(--risk-bg); }
+    .scale-step .big { display: block; margin: 7px 0 2px; font-size: 24px; font-weight: 850; }
+    .risk-box, .note-box, .good-box { margin-top: 14px; padding: 16px 18px; border-radius: 15px; }
+    .risk-box { background: var(--risk-bg); border: 1px solid #f3cbc8; }
+    .note-box { background: var(--note-bg); border: 1px solid #cfe5ee; }
+    .good-box { background: var(--good-bg); border: 1px solid #c9eadf; }
+    .actions { display: grid; gap: 12px; }
+    .action { display: grid; grid-template-columns: 58px 1fr; gap: 14px; align-items: start; }
+    .priority { width: 46px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: #fff; background: var(--primary); font-weight: 850; }
+    .priority.p0 { background: var(--coral); }
+    .priority.p2 { background: #5e8fa0; }
+    .priority.p3 { background: #7b8d91; }
+    .method { font-size: 12px; }
+    .method ul { margin: 8px 0 0; padding-left: 18px; }
+    footer { margin-top: 34px; padding: 20px 4px; color: var(--muted); font-size: 12px; }
+    .reveal { opacity: 0; transform: translateY(10px); transition: .45s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .callouts, .chart-grid, .insight-grid { grid-template-columns: 1fr; }
+      .scale-chain { grid-template-columns: 1fr 1fr; }
+      .scale-step + .scale-step::before { display: none; }
+    }
+    @media (max-width: 560px) {
+      .wrap { padding: 14px 14px 48px; }
+      .hero { padding: 30px 22px; border-radius: 22px; }
+      .grid, .scale-chain { grid-template-columns: 1fr; }
+      .section { margin-top: 34px; }
+      .section-head { align-items: start; flex-direction: column; }
+      .value { font-size: 26px; }
+      .action { grid-template-columns: 48px 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+    }
+    @media print {
+      body { background: #fff; }
+      .wrap { max-width: none; padding: 0; }
+      .card, .table-wrap, .hero { box-shadow: none; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="eyebrow">CAMPAIGN DATA REVIEW</div>
+      <h1>夏日海岛游专题数据复盘</h1>
+      <p>先校准统计口径，再判断流量、页面承接、权益与交易规模。结论基于 64 个有数据的自然日逐日明细重算。</p>
+      <div class="hero-meta">
+        <span class="pill">数据期：2026/07/09–2026/09/10</span>
+        <span class="pill">来源：Sheet1 A1:S68</span>
+        <span class="pill">9/11 空白行已排除</span>
+        <span class="pill">更新日期：2026/09/11</span>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="section-head"><h2>1. 大盘数据总览</h2><div class="muted">以下总量均由 A4:K67 明细重算</div></div>
+      <div class="grid reveal">
+        <article class="card kpi"><div class="label">Banner 曝光 UV</div><div class="value">457,944</div><div class="delta">日均 7,155</div></article>
+        <article class="card kpi"><div class="label">Banner 点击 UV / 整体 CTR</div><div class="value">4,795 <span class="unit">/ 1.05%</span></div><div class="delta">按总点击 ÷ 总曝光计算</div></article>
+        <article class="card kpi"><div class="label">活动页曝光 UV / 页面动作率</div><div class="value">15,290 <span class="unit">/ 31.45%</span></div><div class="delta">4,809 次页面点击 UV</div></article>
+        <article class="card kpi"><div class="label">领券用户数 / 领券量</div><div class="value">3,533 <span class="unit">/ 8,657</span></div><div class="delta">每领券用户 2.45 张（规模比）</div></article>
+      </div>
+      <div class="callouts reveal">
+        <article class="card callout good"><span class="num">1</span><strong>页面承接相对稳定。</strong><br><span class="muted">9 个完整周的页面动作率在 28.6%–35.8%，弹窗与无弹窗已标注日的加权动作率也接近（31.5% vs 30.6%）。</span></article>
+        <article class="card callout"><span class="num">2</span><strong>弹窗更像流量放大器。</strong><br><span class="muted">已标注弹窗日的活动页曝光日均 711，约为已标注无弹窗日的 5.5 倍；但页面动作率只高 0.9 个百分点。</span></article>
+        <article class="card callout risk"><span class="num">3</span><strong>交易链路存在明显归因断点。</strong><br><span class="muted">11 天创单量高于当日活动页曝光 UV；33 天业务量高于创单量。不可将整段链路解释为同日、同用户漏斗。</span></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>2. 周期走势</h2><div class="muted">完整周从 7/10 起，每 7 天一组</div></div>
+      <div class="chart-grid reveal">
+        <article class="card chart-card">
+          <div class="chart-title"><h3>Banner 流量与 CTR</h3><small>柱：曝光 UV（左轴）｜线：CTR（右轴）</small></div>
+          <svg id="trafficChart" class="svg-chart" role="img" aria-label="周度 Banner 曝光和点击率"></svg>
+          <div class="legend"><span><i class="dot" style="background:#87d6c7"></i>Banner 曝光 UV</span><span><i class="dot" style="background:#ef9f2f"></i>CTR</span></div>
+        </article>
+        <article class="card chart-card">
+          <div class="chart-title"><h3>日均业务量</h3><small>业务量，不等同订单数</small></div>
+          <svg id="bizChart" class="svg-chart" role="img" aria-label="周度日均业务量"></svg>
+          <div class="legend"><span><i class="dot" style="background:#087f8c"></i>完整周日均业务量</span></div>
+        </article>
+      </div>
+      <div class="insight-grid reveal">
+        <article class="card reflection"><h3>数据总结</h3>W1 到 W9，Banner 周曝光从 68,169 降至 23,782，下降 <strong>65.1%</strong>；CTR 从 1.37% 降至 0.95%，下降 0.42 个百分点。同期日均业务量从 22 升至 58.6，但 W8 的 75.7 高于 W9，后段波动明显。</article>
+        <article class="card reflection"><h3>数据反思与设计反思</h3>业务量在当前流量衰减时仍走高，与“进入落地页超过 7 天后创单”的归因数据相吻合，说明交易结果受长窗口影响。入口素材仍有衰减信号，建议在保持页面结构稳定的前提下，优先轮换 Banner 主利益点与目的地场景。</article>
+      </div>
+      <div class="table-wrap reveal" style="margin-top:14px">
+        <table>
+          <thead><tr><th>完整周</th><th>日期</th><th>Banner 曝光</th><th>CTR</th><th>活动页曝光</th><th>页面动作率</th><th>创单量</th><th>业务量</th><th>日均业务量</th></tr></thead>
+          <tbody>
+            <tr><td>W1</td><td>7/10–7/16</td><td class="num">68,169</td><td class="num">1.37%</td><td class="num">2,835</td><td class="num">32.42%</td><td class="num">168</td><td class="num">154</td><td class="num">22.0</td></tr>
+            <tr><td>W2</td><td>7/17–7/23</td><td class="num">70,461</td><td class="num">0.93%</td><td class="num">1,899</td><td class="num">30.44%</td><td class="num">243</td><td class="num">238</td><td class="num">34.0</td></tr>
+            <tr><td>W3</td><td>7/24–7/30</td><td class="num">55,705</td><td class="num">1.14%</td><td class="num">2,130</td><td class="num">33.29%</td><td class="num">297</td><td class="num">301</td><td class="num">43.0</td></tr>
+            <tr><td>W4</td><td>7/31–8/06</td><td class="num">68,950</td><td class="num">0.90%</td><td class="num">2,008</td><td class="num">31.08%</td><td class="num">319</td><td class="num">331</td><td class="num">47.3</td></tr>
+            <tr><td>W5</td><td>8/07–8/13</td><td class="num">49,833</td><td class="num">1.07%</td><td class="num">1,892</td><td class="num">29.39%</td><td class="num">390</td><td class="num">434</td><td class="num">62.0</td></tr>
+            <tr><td>W6</td><td>8/14–8/20</td><td class="num">47,268</td><td class="num">0.92%</td><td class="num">1,560</td><td class="num">30.51%</td><td class="num">370</td><td class="num">387</td><td class="num">55.3</td></tr>
+            <tr><td>W7</td><td>8/21–8/27</td><td class="num">43,499</td><td class="num">0.88%</td><td class="num">1,646</td><td class="num">30.19%</td><td class="num">346</td><td class="num">339</td><td class="num">48.4</td></tr>
+            <tr><td>W8</td><td>8/28–9/03</td><td class="num">25,932</td><td class="num">1.12%</td><td class="num">899</td><td class="num">35.82%</td><td class="num">470</td><td class="num">530</td><td class="num">75.7</td></tr>
+            <tr><td>W9</td><td>9/04–9/10</td><td class="num">23,782</td><td class="num">0.95%</td><td class="num">339</td><td class="num">28.61%</td><td class="num">393</td><td class="num">410</td><td class="num">58.6</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>3. 核心数据</h2><div class="muted">配置比较只使用原表有明确配置标注的日期</div></div>
+      <div class="table-wrap reveal">
+        <table>
+          <thead><tr><th>模块</th><th>样本</th><th>曝光 UV</th><th>点击/动作 UV</th><th>比率</th><th>核心结论</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tag">Banner 入口</span></td><td>64 天</td><td class="num">457,944</td><td class="num">4,795</td><td class="num">CTR 1.05%</td><td><strong>数据总结：</strong>入口规模持续衰减，CTR 也弱于首周。<br><strong>数据反思：</strong>缺少每版素材 ID、资源位流量基线和人群结构，不能把下降单独归因于视觉疲劳。<br><strong>设计反思：</strong>值得验证主利益点、海岛识别度和小屏文字可读性。</td></tr>
+            <tr><td><span class="tag">活动页承接</span></td><td>64 天</td><td class="num">15,290</td><td class="num">4,809</td><td class="num">动作率 31.45%</td><td><strong>数据总结：</strong>整体页面动作规模比为 31.45%，周度相对稳定。<br><strong>数据反思：</strong>曝光与点击为逐日 UV 加总，跨日用户可能重复。<br><strong>设计反思：</strong>现有信息结构可先保持，重点检查高流量日的首屏承接。</td></tr>
+            <tr><td><span class="tag">领券</span></td><td>64 天</td><td class="num">15,290</td><td class="num">3,533 领券用户</td><td class="num">规模比 23.11%</td><td><strong>数据总结：</strong>累计领券 8,657 张，每领券用户对应 2.45 张。<br><strong>数据反思：</strong>领券用户不等于领券成功、核销或下单用户。<br><strong>设计反思：</strong>可验证券卡优先级、门槛表达与有效期提示是否帮助选择。</td></tr>
+            <tr class="risk-row"><td><span class="tag risk">交易归因</span></td><td>64 天</td><td class="num">15,290 活动页曝光</td><td class="num">2,999 创单量</td><td class="num">规模比 19.61%</td><td><strong>数据总结：</strong>业务量 3,127，为创单量的 104.27%。<br><strong>数据反思：</strong>两者实体、归因窗口或一单多业务量关系不一致；不能称为转化率。<br><strong>设计反思：</strong>先补齐归因口径，再评价交易承接设计。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="insight-grid reveal">
+        <article class="card">
+          <h3>弹窗配置：流量提升明显，效率接近</h3>
+          <table style="min-width:0">
+            <thead><tr><th>已标注配置</th><th>天数</th><th>活动页曝光/日</th><th>动作率</th><th>领券用户/曝光</th></tr></thead>
+            <tbody>
+              <tr><td>有弹窗</td><td class="num">14</td><td class="num">711</td><td class="num">31.48%</td><td class="num">22.60%</td></tr>
+              <tr><td>无弹窗</td><td class="num">19</td><td class="num">130</td><td class="num">30.56%</td><td class="num">23.93%</td></tr>
+            </tbody>
+          </table>
+          <p class="muted">数据总结：弹窗已标注日的活动页曝光日均约高 5.5 倍。数据反思：配置并非随机分配，且集中在不同阶段。设计反思：弹窗主要承担增量触达，落地页效率没有同步大幅提高，值得优化弹窗利益点与页面首屏的一致性。</p>
+        </article>
+        <article class="card">
+          <h3>Banner 位置：第一位样本不足</h3>
+          <table style="min-width:0">
+            <thead><tr><th>已标注位置</th><th>天数</th><th>CTR</th><th>页面动作率</th></tr></thead>
+            <tbody>
+              <tr><td>第一位</td><td class="num">3</td><td class="num">1.26%</td><td class="num">27.34%</td></tr>
+              <tr><td>第二位</td><td class="num">18</td><td class="num">1.06%</td><td class="num">31.54%</td></tr>
+              <tr><td>第三位</td><td class="num">12</td><td class="num">1.06%</td><td class="num">31.41%</td></tr>
+            </tbody>
+          </table>
+          <p class="muted">数据总结：第一位 CTR 数值较高，但只有 3 天。数据反思：时间、弹窗、目的地和资源量同时变化。设计反思：不要据此直接固定首位；应用同素材跨位置或同位置素材轮换实验拆分影响。</p>
+        </article>
+      </div>
+
+      <div class="note-box reveal"><strong>内容节点提示：</strong>7/16“添加富国岛”当日创单量 79、业务量 88，显著高于前后两日；7/24“目的地更换巴厘岛”带来 778 活动页曝光和 187 领券用户，但创单量仅 43。两处都值得复测，但现有数据没有同位置、同流量和对照组，结论只能作为内容假设。</div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>4. 规模关系与口径断点</h2><div class="muted">视觉断点表示不能按漏斗相乘</div></div>
+      <div class="scale-chain reveal">
+        <div class="scale-step"><span class="muted">Banner 曝光 UV</span><span class="big">457,944</span><small>入口触达规模</small></div>
+        <div class="scale-step"><span class="muted">Banner 点击 UV</span><span class="big">4,795</span><small>CTR 1.05%</small></div>
+        <div class="scale-step"><span class="muted">活动页曝光 UV</span><span class="big">15,290</span><small>高于 Banner 点击，存在其他入口或口径差异</small></div>
+        <div class="scale-step"><span class="muted">领券用户数</span><span class="big">3,533</span><small>不等于核销/下单用户</small></div>
+        <div class="scale-step break"><span class="muted">创单量 / 业务量</span><span class="big">2,999 / 3,127</span><small>长归因窗口、次数与业务量口径断点</small></div>
+      </div>
+      <div class="risk-box reveal"><strong>高风险异常：</strong>8/13、8/18、8/20、8/27、8/30、9/1、9/2、9/3、9/5、9/8、9/10 共 11 天创单量高于当日活动页曝光 UV，其中 9/1 为 93 ÷ 39 = 238.46%，9/3 为 160 ÷ 74 = 216.22%。这不是“超高转化”，而是分母与归因窗口不匹配的信号。</div>
+      <div class="insight-grid reveal">
+        <article class="card"><h3>7 天归因补充数据</h3><div class="value">697 <span class="unit">单</span></div><p>8/4–9/2 的“进入落地页 7 天内创建订单”合计。同期“超过 7 天创建订单比例”的单日中位数为 <strong>57.5%</strong>，范围 31%–92%。由于分母未写明，不计算整体加权比例。</p></article>
+        <article class="card"><h3>为什么后期业务量仍高</h3><p>W8 的 Banner 周曝光只剩 25,932，但日均业务量升至 75.7。结合超过 7 天归因比例持续存在，较合理的解释是前期访问在后期释放交易结果；仍需用户级路径或明确归因规则验证。</p></article>
+      </div>
+      <div class="risk-box reveal"><strong>汇总行未通过对账：</strong>逐日明细合计与 A2:K2 的“合计”存在不一致。例如 Banner 曝光为 457,944 vs 283,861，活动页点击为 4,809 vs 3,067，领券用户为 3,533 vs 2,291，创单量为 2,999 vs 2,295。各列差异幅度不同，提示汇总行可能使用了不同截止日或未统一刷新；本报告没有静默覆盖，所有核心结论均基于 64 天明细重算。</div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>5. 优势与后续建议</h2><div class="muted">优先级按口径风险与业务影响排序</div></div>
+      <div class="good-box reveal"><strong>已有优势：</strong>页面动作率在主要周期间相对稳定，弹窗能显著放大活动页到达规模；领券深度达到每领券用户 2.45 张，说明权益区具备一定选择与领取动力。以上均为规模证据，不等同核销或成交因果。</div>
+      <div class="actions reveal" style="margin-top:14px">
+        <article class="card action"><span class="priority p0">P0</span><div><h3>统一汇总截止日和交易归因口径</h3><strong>改什么：</strong>给每列补充实体、去重方式、数据截止日和归因窗口，修复合计/日均公式。<br><strong>为什么：</strong>当前汇总与明细不一致，创单量多次超过当日曝光，直接影响复盘可信度。<br><strong>如何验证：</strong>逐列对账差异为 0；用户级样本能从曝光追溯到创单与业务量。</div></article>
+        <article class="card action"><span class="priority">P1</span><div><h3>做弹窗利益点 × 首屏承接的一致性实验</h3><strong>改什么：</strong>弹窗和首屏使用同一目的地、券价值和限制条件表达，仅改变一项主变量。<br><strong>为什么：</strong>弹窗带来约 5.5 倍到达规模，但页面动作率几乎未变。<br><strong>如何验证：</strong>主指标为页面动作率和领券用户率；护栏为关闭率、退出率和 7 日创单用户率。</div></article>
+        <article class="card action"><span class="priority">P1</span><div><h3>轮换 Banner 主利益点，控制资源位变量</h3><strong>改什么：</strong>固定资源位和人群，分别测试“券价值”“海岛场景”“限时感”三类表达。<br><strong>为什么：</strong>曝光与 CTR 均较首周衰减，入口素材可能存在疲劳或资源位变化。<br><strong>如何验证：</strong>至少覆盖完整周，比较 CTR、活动页到达 UV 和页面动作率，避免只看点击。</div></article>
+        <article class="card action"><span class="priority p2">P2</span><div><h3>验证目的地扩充对交易意图的影响</h3><strong>改什么：</strong>保留原版为对照，测试新增目的地卡片的位置、卖点与默认排序。<br><strong>为什么：</strong>7/16 富国岛节点出现创单与业务量跳升，但 7/24 巴厘岛节点更多体现流量和领券。<br><strong>如何验证：</strong>按目的地记录卡片曝光、点击、领券、7 日创单用户和有效业务量。</div></article>
+        <article class="card action"><span class="priority p3">P3</span><div><h3>建立素材与事件版本台账</h3><strong>改什么：</strong>记录素材 ID、弹窗状态、Banner 位置、目的地版本、上线时间和目标人群。<br><strong>为什么：</strong>目前多个变量同日变化，难以区分设计、资源和人群影响。<br><strong>如何验证：</strong>后续每个波峰都能映射到唯一版本，并可形成同口径对照。</div></article>
+      </div>
+    </section>
+
+    <section class="section method">
+      <div class="section-head"><h2>6. 口径说明</h2></div>
+      <div class="card reveal">
+        <ul>
+          <li>有效明细为 2026/07/09–2026/09/10 共 64 天；2026/09/11 仅有日期、无指标，已排除。</li>
+          <li>整体比例均由匹配的明细总量计算，不使用每日百分比的简单平均。</li>
+          <li>“创单量”保留次数口径，未改写为创单用户数；“业务量”保留原字段名。</li>
+          <li>Banner 点击与活动页曝光之间存在其他入口或去重口径差异，活动页曝光不能直接归因到 Banner。</li>
+          <li>弹窗与位置比较仅纳入原表明确标注的日期；未标注日未被推断为任何配置。</li>
+          <li>缺失字段：素材版本、用户级路径、核销、支付/有效订单、退出率、弹窗关闭率、归因分母与实验对照。因此设计判断均使用“提示、可能、值得验证”。</li>
+        </ul>
+      </div>
+    </section>
+    <footer>夏日海岛游专题数据复盘｜基于工作簿逐日明细独立重算｜单文件离线报告</footer>
+  </main>
+
+  <script>
+    const weekly = [
+      {w:'W1', exp:68169, ctr:1.373, biz:22.0}, {w:'W2', exp:70461, ctr:.932, biz:34.0},
+      {w:'W3', exp:55705, ctr:1.140, biz:43.0}, {w:'W4', exp:68950, ctr:.904, biz:47.3},
+      {w:'W5', exp:49833, ctr:1.072, biz:62.0}, {w:'W6', exp:47268, ctr:.922, biz:55.3},
+      {w:'W7', exp:43499, ctr:.880, biz:48.4}, {w:'W8', exp:25932, ctr:1.118, biz:75.7},
+      {w:'W9', exp:23782, ctr:.950, biz:58.6}
+    ];
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (name, attrs={}, text='') => { const n=document.createElementNS(NS,name); Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v)); if(text)n.textContent=text; return n; };
+    function trafficChart(){
+      const svg=document.getElementById('trafficChart'), W=700,H=260,p={l:46,r:42,t:18,b:38}, iw=W-p.l-p.r, ih=H-p.t-p.b;
+      svg.setAttribute('viewBox',`0 0 ${W} ${H}`); const maxExp=80000,maxCtr=2;
+      [0,.25,.5,.75,1].forEach(t=>{const y=p.t+ih*(1-t);svg.append(el('line',{x1:p.l,y1:y,x2:W-p.r,y2:y,stroke:'#dce9e6'}));svg.append(el('text',{x:p.l-8,y:y+4,'text-anchor':'end',fill:'#789094','font-size':11},Math.round(maxExp*t/1000)+'k'));});
+      const bw=iw/weekly.length*.54, pts=[];
+      weekly.forEach((d,i)=>{const x=p.l+(i+.5)*iw/weekly.length, bh=d.exp/maxExp*ih;svg.append(el('rect',{x:x-bw/2,y:p.t+ih-bh,width:bw,height:bh,rx:5,fill:'#87d6c7'}));const cy=p.t+ih-d.ctr/maxCtr*ih;pts.push(`${x},${cy}`);svg.append(el('text',{x,y:H-14,'text-anchor':'middle',fill:'#657c80','font-size':11},d.w));});
+      svg.append(el('polyline',{points:pts.join(' '),fill:'none',stroke:'#ef9f2f','stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'}));
+      weekly.forEach((d,i)=>{const x=p.l+(i+.5)*iw/weekly.length,cy=p.t+ih-d.ctr/maxCtr*ih;svg.append(el('circle',{cx:x,cy,r:4,fill:'#ef9f2f',stroke:'#fff','stroke-width':2}));});
+      svg.append(el('text',{x:W-p.r+6,y:p.t+6,fill:'#a66e24','font-size':11},'2.0%'));svg.append(el('text',{x:W-p.r+6,y:p.t+ih,fill:'#a66e24','font-size':11},'0%'));
+    }
+    function bizChart(){
+      const svg=document.getElementById('bizChart'),W=430,H=260,p={l:38,r:14,t:18,b:38},iw=W-p.l-p.r,ih=H-p.t-p.b,max=90;
+      svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+      [0,30,60,90].forEach(v=>{const y=p.t+ih-v/max*ih;svg.append(el('line',{x1:p.l,y1:y,x2:W-p.r,y2:y,stroke:'#dce9e6'}));svg.append(el('text',{x:p.l-7,y:y+4,'text-anchor':'end',fill:'#789094','font-size':11},v));});
+      const bw=iw/weekly.length*.6;weekly.forEach((d,i)=>{const x=p.l+(i+.5)*iw/weekly.length,bh=d.biz/max*ih,color=i===7?'#ffb547':'#087f8c';svg.append(el('rect',{x:x-bw/2,y:p.t+ih-bh,width:bw,height:bh,rx:5,fill:color}));svg.append(el('text',{x,y:p.t+ih-bh-6,'text-anchor':'middle',fill:'#34575c','font-size':10},d.biz));svg.append(el('text',{x,y:H-14,'text-anchor':'middle',fill:'#657c80','font-size':11},d.w));});
+    }
+    trafficChart(); bizChart();
+    const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.08});
+    document.querySelectorAll('.reveal').forEach(e=>observer.observe(e));
+  </script>
+</body>
+</html>
