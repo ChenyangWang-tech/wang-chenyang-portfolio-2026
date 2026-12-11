@@ -181,7 +181,18 @@ let textPage='';
 let scrollAnchor={zone:'intro',progress:0};
 let flight=null,wheelRemainder=0,wheelLastAt=0,wheelDirection=0,wheelGestureUsed=false,wheelLockUntil=0;
 const coverFlow={angle:72,gap:.62,step:.2,depth:.42,follow:13,flipMs:620};
-const galleryInput={wheelThreshold:140,wheelIdle:180,wheelPause:420,dragDistance:3.8,fling:.08};
+const galleryInput={wheelThreshold:140,wheelIdle:180,wheelPause:420,dragDistance:3.8,fling:.08,hoverDelay:360,hoverPause:750};
+let hoverCandidate=null,hoverTimer=0,hoverLockUntil=0;
+function clearHoverIntent(){clearTimeout(hoverTimer);hoverTimer=0;hoverCandidate=null}
+function queueHover(card){
+ if(!card||card.index===Math.round(target/step)){clearHoverIntent();return}
+ if(hoverCandidate===card)return;clearHoverIntent();hoverCandidate=card;
+ hoverTimer=setTimeout(()=>{
+  const valid=hoverCandidate===card&&pointer&&!drag&&!flight&&!detail.open&&view==='timeline'&&scrollY>=stageTop-2&&scrollY<=holdEnd+2;
+  const under=valid?document.elementFromPoint(pointer.x,pointer.y)?.closest('.card'):null;
+  clearHoverIntent();if(under===card.button){selectCover(card.index);hovered=card}
+ },Math.max(galleryInput.hoverDelay,hoverLockUntil-performance.now()));
+}
 const finePointer=matchMedia('(hover: hover) and (pointer: fine)');
 const text={
  zh:{nav:['关于我','作品集'],enter:'探索更多',close:'关闭 ×',contact:'联系我',contactHeading:'如需进一步交流请联系我。',wechat:'微信',email:'邮箱',now:'现在',education:'教育',details:'完整作品详情'},
@@ -250,6 +261,7 @@ function buildStrip(){
  }
 }
 function selectCover(index){
+ clearHoverIntent();hoverLockUntil=performance.now()+galleryInput.hoverPause;
  const next=clamp(Math.round(index),0,entries.length-1);target=next*step;scrollTarget=target;manualOffset=0;
  hovered=null;selectedCard=entries[next].id;wheelRemainder=0;
  // Keep page progress and the pinned gallery synchronized for the Contact handoff.
@@ -458,7 +470,7 @@ window.addEventListener('wheel',event=>{
 },{passive:false});
 strip.addEventListener('pointerdown',event=>{
  if(scrollY<stageTop-2||scrollY>holdEnd+2||detail.open||event.button!==0)return;
- selectedCard=null;drag={id:event.pointerId,type:event.pointerType,startX:event.clientX,startY:event.clientY,startTarget:position,lastPosition:0,lastTime:event.timeStamp,velocity:0,moved:false};
+ clearHoverIntent();selectedCard=null;drag={id:event.pointerId,type:event.pointerType,startX:event.clientX,startY:event.clientY,startTarget:position,lastPosition:0,lastTime:event.timeStamp,velocity:0,moved:false};
 });
 strip.addEventListener('pointermove',event=>{
  const moved=!pointer||Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y)>1;
@@ -467,7 +479,7 @@ strip.addEventListener('pointermove',event=>{
  // not select another cover while the chosen card moves beneath a still cursor.
  if(moved&&!drag&&!flight&&!detail.open&&finePointer.matches&&event.pointerType!=='touch'&&scrollY>=stageTop-2&&scrollY<=holdEnd+2){
   const button=event.target.closest('.card'),card=cards.find(c=>c.button===button);
-  if(card){if(card.index!==Math.round(target/step))selectCover(card.index);hovered=card;}
+  if(card){queueHover(card);hovered=card;}else clearHoverIntent();
  }
  if(!drag||drag.id!==event.pointerId)return;
  const dx=event.clientX-drag.startX,dy=event.clientY-drag.startY;
@@ -475,7 +487,7 @@ strip.addEventListener('pointermove',event=>{
  if(!drag.moved)return;const dt=Math.max(1,event.timeStamp-drag.lastTime);drag.velocity=.65*drag.velocity+.35*(dx-drag.lastPosition)/dt;position=clamp(drag.startTarget-dx/(cw*coverFlow.step*galleryInput.dragDistance)*step,-.4*step,(entries.length-.6)*step);target=position;manualOffset=target-scrollTarget;drag.lastPosition=dx;drag.lastTime=event.timeStamp;
 });
 function endDrag(event){if(!drag||drag.id!==event.pointerId)return;if(drag.moved){const fling=clamp(-drag.velocity*1000/(cw*coverFlow.step*galleryInput.dragDistance)*galleryInput.fling,-.65,.65);selectCover(Math.round(position/step+fling));suppressUntil=performance.now()+180}if(strip.hasPointerCapture(event.pointerId))strip.releasePointerCapture(event.pointerId);drag=null;strip.classList.remove('dragging')}
-strip.addEventListener('pointerup',endDrag);strip.addEventListener('pointercancel',endDrag);strip.addEventListener('pointerleave',()=>{pointer=null;hovered=null});
+strip.addEventListener('pointerup',endDrag);strip.addEventListener('pointercancel',endDrag);strip.addEventListener('pointerleave',()=>{clearHoverIntent();pointer=null;hovered=null});
 addEventListener('keydown',event=>{if(event.key==='Escape'){if(detail.open){event.preventDefault();closeDetail()}return}if(scrollY<stageTop-2||scrollY>holdEnd+2||detail.open||!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(event.key))return;event.preventDefault();selectCover(Math.round(target/step)+(['ArrowRight','ArrowDown'].includes(event.key)?1:-1))});
 addEventListener('scroll',()=>scrollDirty=true,{passive:true});
 addEventListener('resize',()=>{if(flight)closeDetail();const anchor={...scrollAnchor};resizing=true;clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{const fraction=manualOffset/step;size();buildStrip();manualOffset=fraction*step;const next=anchor.zone==='intro'?anchor.progress*profileStage.offsetTop:anchor.zone==='profile'?profileStage.offsetTop+anchor.progress*(stageTop-profileStage.offsetTop):anchor.zone==='gallery'?stageTop+anchor.progress*pinTravel:holdEnd+anchor.progress*(contactTop-holdEnd);window.scrollTo({top:next,behavior:'instant'});resizing=false;scrollDirty=true},120)});
