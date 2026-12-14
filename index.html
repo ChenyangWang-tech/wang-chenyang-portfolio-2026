@@ -419,7 +419,7 @@ function openRoute(next,trigger){
  $('detail').querySelector('.detail-context').textContent=lang==='zh'?'王晨阳':'Wang Chenyang';
  if(!detail.open){detail.showModal();detail.prepend($('fragment-background'));detail.append($('edge-flow'));requestAnimationFrame(()=>detail.classList.add('visible'))}syncLock();history.replaceState(null,'','#'+next);
  const page=['about','resume'].includes(next)?'resume':next==='campaigns'?'campaigns':next.slice(8);
- const url=page==='resume'?'works.html?embed=1&gallery=vektor&lang='+lang+'&v=stable-details-2#resume':'details/'+encodeURIComponent(page)+'.html?lang='+lang+'&v=stable-details-2';
+ const url=page==='resume'?'works.html?embed=1&gallery=vektor&lang='+lang+'&v=ai-figma-84cf964c4a4f#resume':'details/'+encodeURIComponent(page)+'.html?lang='+lang+'&v=ai-figma-84cf964c4a4f';
  $('detail-feedback').hidden=true;clearTimeout(detailTimer);
  $('detail-direct').href=url;
  if(frame.dataset.page!==page||!ready){ready=false;frame.dataset.page=page;frame.dataset.loaded='true';$('detail-status').textContent='LOADING PROJECT…';frame.src=url}
