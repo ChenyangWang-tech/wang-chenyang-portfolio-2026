@@ -181,7 +181,7 @@ let textPage='';
 let scrollAnchor={zone:'intro',progress:0};
 let flight=null,wheelRemainder=0,wheelLastAt=0,wheelDirection=0,wheelGestureUsed=false,wheelLockUntil=0;
 const coverFlow={angle:72,gap:.62,step:.2,depth:.42,follow:13,flipMs:620};
-const galleryInput={wheelThreshold:140,wheelIdle:180,wheelPause:420,dragDistance:3.8,fling:.08,hoverDelay:360,hoverPause:750};
+const galleryInput={wheelThreshold:140,wheelIdle:180,wheelPause:420,dragDistance:3.8,fling:.08,hoverDelay:360,hoverPause:500};
 let hoverCandidate=null,hoverTimer=0,hoverLockUntil=0;
 function clearHoverIntent(){clearTimeout(hoverTimer);hoverTimer=0;hoverCandidate=null}
 function queueHover(card){
