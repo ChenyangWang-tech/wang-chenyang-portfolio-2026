@@ -144,7 +144,7 @@ body.has-detail #enter{visibility:hidden!important;pointer-events:none}
 #loading-screen{position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none;background:transparent}
 #loading-screen #load{font-size:12px;letter-spacing:.12em;color:var(--ink)}
 body:not(.is-loading) #loading-screen{display:none}
-body.is-loading main,body.is-loading #brand,body.is-loading #compact-name,body.is-loading #nav,body.is-loading #enter{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.is-loading main,body.is-loading #compact-name,body.is-loading #nav,body.is-loading #enter{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 .profile-entry-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px}.profile-entry-head :is(h3,h4){margin-bottom:8px}.profile-entry-head time{flex-shrink:0;text-align:right;white-space:nowrap;font-size:11px}
 .profile-tags{display:flex;flex-wrap:wrap;gap:8px;font-size:10px;color:var(--mute);line-height:1.5}.profile-tags>span{padding:4px 7px;border:1px solid var(--border)}
 .profile-more-row{display:flex;justify-content:flex-end;margin-top:24px}#profile-more{position:relative;font-family:'Poppins','Microsoft YaHei',sans-serif;font-size:13px}
@@ -162,7 +162,16 @@ body.is-loading main,body.is-loading #brand,body.is-loading #compact-name,body.i
 @media(hover:none) and (pointer:coarse){#nav{transition:none}}
 @keyframes stone-drift{from{transform:scale(1.06) translate(-1.4%,-1%) rotate(-1deg)}to{transform:scale(1.09) translate(1.4%,1%) rotate(1deg)}}
 @media(prefers-reduced-motion:no-preference){#fragment-fallback{animation:stone-drift 12s ease-in-out infinite alternate}html[data-fragment-mode="animated"] #fragment-fallback,body.has-detail #fragment-fallback{animation-play-state:paused}}
+
+body.is-loading #brand{top:auto;bottom:calc(var(--pad) + 90px);left:var(--pad)}
+body.is-loading #loading-screen{display:none}
+#early-projects{display:none}
+body.is-loading #early-projects,#early-projects[open]{position:fixed;display:block;bottom:24px;left:var(--pad);z-index:35;font:15px system-ui,sans-serif}
+#early-projects summary{cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+#early-projects ul{position:absolute;bottom:100%;left:0;list-style:none;padding:12px 16px;margin:0;width:max-content;max-width:88vw;max-height:60vh;overflow:auto;background:white;border:1px solid #ddd}
+#early-projects a{display:block;padding:7px 0;color:inherit}
 </style></head><body class="is-loading" data-edge-flow="off"><canvas id="edge-flow" aria-hidden="true"></canvas><div id="fragment-fallback" aria-hidden="true"></div><canvas id="fragment-background" aria-hidden="true"></canvas>
+<details id="early-projects"><summary>查看作品</summary><ul><li><a href="details/ai-workbench.html">AI 运营中台：营销专题工作台</a></li><li><a href="details/home-redesign.html">HopeGoo App 端首页改版</a></li><li><a href="details/xmas-jump.html">2026 圣诞「跳一跳」互动营销方案</a></li><li><a href="details/blindbox.html">HopeGoo 二周年机票盲盒互动营销方案</a></li><li><a href="details/campaigns.html">HopeGoo 海外旅行营销活动设计</a></li><li><a href="details/warmflow.html">暖流·凝聚：献血服务体系设计</a></li><li><a href="details/bathistant.html">Bathistant：上门助浴服务设计</a></li><li><a href="details/better-future.html">Everything for the Better：养老议题 AR 桌游</a></li><li><a href="details/pregnancy-fitness.html">孕产阶段运动设备与配套应用</a></li></ul></details>
 <a id="brand" href="#home" aria-label="王晨阳 Portfolio 2026，返回首页"><h1 id="title"><span class="name">王晨阳</span><span class="title-extra">Portfolio</span><span class="title-extra">(2026)</span></h1></a>
 <button id="compact-name" aria-label="返回首页">王晨阳</button><nav id="nav" aria-label="作品集导航" inert><button id="nav-about" data-view="about">关于我</button><button id="nav-timeline" data-view="timeline" aria-current="page">作品集</button><button id="nav-contact">联系我</button><button id="language" aria-label="Switch to English">中 / EN</button></nav>
 <main><section id="intro" class="screen" aria-label="作品集首页"><aside id="home-sidebar"><div id="list" class="mono"></div><section id="home-experience" class="mono" aria-label="个人经历"></section></aside><div id="enter"><button id="enter-primary" disabled aria-busy="true"><span id="enter-label" hidden aria-hidden="true">↓</span></button></div></section>
