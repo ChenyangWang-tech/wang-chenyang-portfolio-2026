@@ -56,9 +56,20 @@ function offerRetry(img){
  button.onclick=()=>{button.remove();reload(img)};
  figure.append(button);
 }
+function tryMirror(img){
+ if(location.hostname!=='chenyangwang-tech.github.io'||img.dataset.mirrored||img.naturalWidth)return false;
+ const src=img.dataset.small||img.dataset.medium;
+ if(!src||!src.startsWith('../portfolio/optimized/'))return false;
+ img.dataset.mirrored='1';
+ img.src='https://wangchenyang.xyz/'+src.slice(3);
+ watch(img);
+ return true;
+}
 function watch(img){
  clearTimeout(timers.get(img));
- if(!img.naturalWidth)timers.set(img,setTimeout(()=>offerRetry(img),8500));
+ if(img.naturalWidth)return;
+ const canSwitch=location.hostname==='chenyangwang-tech.github.io'&&!img.dataset.mirrored;
+ timers.set(img,setTimeout(()=>{if(!tryMirror(img))offerRetry(img)},canSwitch?3500:8500));
 }
 function reload(img){
  const fallback=img.dataset.small;
@@ -73,6 +84,7 @@ for(const img of document.querySelectorAll('figure img')){
  img.onload=()=>{img.closest('figure').dataset.loaded='true';clearTimeout(timers.get(img));img.closest('figure').querySelector('button')?.remove()};
  img.onerror=()=>{
   clearTimeout(timers.get(img));
+  if(tryMirror(img))return;
   if(img.dataset.retried){offerRetry(img);return}
   img.dataset.retried='1';setTimeout(()=>{if(!img.naturalWidth)reload(img)},700);
  };

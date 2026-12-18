@@ -1,6 +1,21 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff">
+<script>
+if(location.hostname==='chenyangwang-tech.github.io'){
+ const mirror='https://wangchenyang.xyz/';
+ const pending=()=>!document.getElementById('strip')||document.body.classList.contains('is-loading');
+ setTimeout(()=>{
+  if(!pending())return;
+  const probe=new Image();
+  probe.onload=()=>{
+   if(pending()&&!document.querySelector('#early-projects[open]'))
+    location.replace(mirror+location.search+location.hash);
+  };
+  probe.src=mirror+'portfolio/optimized/covers/ai-workbench-small.jpg';
+ },3500);
+}
+</script>
 <meta name="description" content="王晨阳 Portfolio 2026 — 用户体验、界面设计、AI 营销与产品设计作品集。"><title>王晨阳 Portfolio 2026</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%230e0e0d'/%3E%3Ctext x='20' y='29' text-anchor='middle' font-size='29' fill='%23f1f0eb'%3EW%3C/text%3E%3C/svg%3E">
 <script>if('scrollRestoration' in history)history.scrollRestoration='manual';</script><style>
@@ -315,20 +330,46 @@ function prepareCover(card){
   warmImage=new Image();warmImage.fetchPriority='low';warmImage.src=url;
  },650);
 }
+// Keep the GitHub URL and try the same artwork on EdgeOne only on failure or a stall.
+function imageBackup(src){
+ if(location.hostname!=='chenyangwang-tech.github.io')return '';
+ const path=new URL(src,document.baseURI).pathname;
+ const prefix='/wang-chenyang-portfolio-2026/portfolio/optimized/';
+ return path.startsWith(prefix)?'https://wangchenyang.xyz/portfolio/optimized/'+path.slice(prefix.length):'';
+}
+function coverSource(img,src,failed){
+ const backup=imageBackup(src);
+ const local=new URL(src,document.baseURI).href;
+ let timer;
+ const retry=()=>{
+  if(img.src!==local||img.naturalWidth)return;
+  clearTimeout(timer);
+  img.onerror=failed||null;
+  img.src=backup;
+ };
+ if(backup){
+  timer=setTimeout(retry,3500);
+  img.addEventListener('load',()=>clearTimeout(timer),{once:true});
+ }
+ img.onerror=backup?retry:(failed||null);
+ img.src=src;
+}
 function loadCover(card,primary){
  const {entry,photo}=card;
  if(card.loadingFull||photo.dataset.full)return;
  const thumb=entry.preview;
  if(!primary&&thumb){
-  if(!photo.getAttribute('src'))photo.src=thumb;
+  if(!photo.getAttribute('src'))coverSource(photo,thumb);
   return;
  }
  card.loadingFull=true;
  const full=new Image();
  full.fetchPriority=primary?'high':'low';
  full.onload=()=>{photo.dataset.full='true';photo.src=full.src};
- full.onerror=()=>{card.loadingFull=false;if(thumb)photo.src=thumb};
- full.src=entry.images[0];
+ coverSource(full,entry.images[0],()=>{
+  card.loadingFull=false;
+  if(thumb&&!photo.naturalWidth)coverSource(photo,thumb);
+ });
 }
 if('IntersectionObserver' in window){
  const galleryObserver=new IntersectionObserver(([entry])=>{
@@ -533,7 +574,12 @@ function mountCase(doc,id){
   fast.fetchPriority=index===0?'high':'auto';
   fast.decoding='async';
 
-  const timeout=win.setTimeout(()=>retryButton(panel),8500);
+  const backup=imageBackup(medium);
+  const timeout=win.setTimeout(()=>{
+   if(panel.loaded||frame.contentDocument!==doc)return;
+   if(!retry&&backup){fast.onerror=null;loadPanel(panel,true)}
+   else retryButton(panel);
+  },!retry&&backup?3500:8500);
   const done=()=>{
    panel.loaded=true;win.clearTimeout(timeout);
    figure.querySelector('button')?.remove();figure.style.backgroundImage='';
@@ -559,7 +605,7 @@ function mountCase(doc,id){
   };
   original.onload=()=>{figure.dataset.loaded='true'};
   original.onerror=()=>{original.removeAttribute('src')};
-  fast.src=medium+(retry?'?retry='+Date.now():'');
+  fast.src=retry?(backup||medium+'?retry='+Date.now()):medium;
  }
  const observer='IntersectionObserver' in win?new win.IntersectionObserver(rows=>{
   for(const row of rows)if(row.isIntersecting){
