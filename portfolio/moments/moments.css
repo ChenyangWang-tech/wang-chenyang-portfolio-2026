@@ -1,48 +1,29 @@
-/* Contact page: a full-width strip beneath the existing contact details. */
-#contact-stage{padding:calc(var(--chrome-height) + clamp(24px,5svh,72px)) 0 max(28px,env(safe-area-inset-bottom));gap:clamp(24px,5svh,64px);--inset:max(var(--pad),calc((100% - 1040px)/2))}
-#contact-stage #contact-heading,#contact-stage #contacts,#moments .m-bar{width:auto;margin-inline:var(--inset);text-wrap:balance}
+/* A flush, non-interactive media strip at the end of the contact page. */
+#contact-stage{
+  --inset:max(var(--pad),calc((100% - 1040px)/2));
+  min-height:100dvh;
+  padding:calc(var(--chrome-height) + clamp(24px,5svh,72px)) 0 0;
+  gap:clamp(24px,5svh,64px);
+}
+#contact-stage #contact-heading,#contact-stage #contacts{
+  width:auto;margin-inline:var(--inset);text-wrap:balance
+}
+#contact-stage #contact-heading{margin-top:auto}
 #contacts .contact-method{padding-block:clamp(16px,2.6svh,28px)}
-#moments{font-family:'Poppins','Microsoft YaHei',sans-serif;text-align:left}
-#moments .m-bar{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding:12px 0;gap:12px}
-#moments h3{font-size:clamp(18px,1.6vw,24px);font-weight:500;line-height:1.4}
-#moments .m-tools{display:flex;gap:2px;margin-right:-10px}
-#moments .m-tools button,#m-view button{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;transition:background .18s}
-#moments svg,#m-view svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
-#moments .m-tools button:hover{background:#0000000c}
-#moments .m-belt{position:relative;overflow:clip;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;--tile:max(25.5%,min(69vw,268px))}
-#moments .m-belt:active{cursor:grabbing}
-#moments .m-card{position:absolute;inset:0 auto auto 0;width:var(--tile);display:block;text-align:left;touch-action:pan-y;will-change:transform}
-#moments .m-card:first-child{position:relative}
-#moments .m-card:focus-visible{outline-offset:-2px}
-#moments .m-art{position:relative;display:block;overflow:hidden;background:#eee;aspect-ratio:512/276}
-#moments .m-art>*{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
-#moments .m-meta{display:flex;justify-content:space-between;align-items:center;padding:11px 1px 1px;gap:10px;line-height:1.4;font-size:14px}
-#moments .m-length{display:flex;align-items:center;gap:5px;color:#666;font:400 12px 'JetBrains Mono',monospace}
-#moments .m-length svg{height:11px;width:11px;fill:currentColor;stroke:none}
-#moments button.m-card:hover .m-title{text-decoration:underline;text-underline-offset:4px}
-#m-view{width:min(92vw,1200px);max-width:none;max-height:94svh;margin:auto;background:#101010;color:white;border:0;overflow:auto}
-#m-view::backdrop{background:rgb(0 0 0/.79);backdrop-filter:blur(8px)}
-#m-view .m-toolbar{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 18px;font-size:14px}
-#m-view button:hover{background:#ffffff20}
-#m-view button:focus-visible{outline-color:white;outline-offset:-2px}
-#m-view video,#m-view img{display:block;width:100%;max-height:calc(92svh - 56px);object-fit:contain}
-html:has(#m-view[open]){overflow:hidden}
+#moments{
+  margin-top:auto;overflow:hidden;flex:none;width:100%;line-height:0;
+  pointer-events:none;user-select:none;-webkit-user-select:none;
+}
+#moments .m-belt{display:flex;gap:0;width:100%;margin-bottom:-2px;will-change:transform}
+#moments .m-tile{
+  display:block;flex:none;margin-right:-1px;width:max(25.5%,min(69vw,268px));
+  aspect-ratio:512/276;object-fit:cover;background:#eee;
+}
 @media(max-width:820px){
- #contact-stage{padding-top:calc(var(--chrome-height) + 38px);gap:clamp(24px,4svh,38px)}
- #contacts .contact-method{gap:10px;padding-block:18px}
- #moments .m-bar{padding:8px 0}
- #moments .m-meta{font-size:13px}
+  #contact-stage{padding-top:calc(var(--chrome-height) + 38px);gap:clamp(24px,4svh,38px)}
+  #contacts .contact-method{gap:10px;padding-block:18px}
 }
 @media(max-width:480px){
- #contact-stage #contact-heading{font-size:clamp(23px,7.25vw,32px)}
- #contacts{font-size:min(4.6vw,18px)}
-}
-#moments .m-card:has(img) .m-length svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
-#m-view .m-pages:not([hidden]){display:flex;align-items:center;gap:2px;margin-left:auto;margin-right:10px}
-#m-view .m-pages small{white-space:nowrap;font-variant-numeric:tabular-nums;color:#ddd}
-#m-view img{touch-action:pan-y pinch-zoom}
-@media(max-width:520px){
- #m-view .m-toolbar{font-size:13px;padding-inline:10px 3px}
- #m-view .m-pages:not([hidden]){margin-right:0;gap:0}
- #m-view .m-pages button{width:32px}
+  #contact-stage #contact-heading{font-size:clamp(23px,7.25vw,32px)}
+  #contacts{font-size:min(4.6vw,18px)}
 }
