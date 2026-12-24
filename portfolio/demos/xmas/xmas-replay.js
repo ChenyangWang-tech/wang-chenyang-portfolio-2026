@@ -17,6 +17,11 @@
           :host([night]) button {color:#163977}
           :host([night]) .phone {box-shadow:0 0 0 1px #66665c,0 2px 3px #122d4855,0 20px 35px -12px #14325266}
           .copy {width:32%;padding-left:2%;letter-spacing:normal}
+          .edition {display:inline-flex;align-items:center;gap:6px;color:#075436;font-size:14px;line-height:1.5;font-weight:600;letter-spacing:.05em;margin-bottom:8px}
+          :host([night]) .edition {color:#163977}
+          .edition svg {width:16px;height:16px}
+          :host(xmas-replay) h3 {color:#103c2b;text-wrap:balance}
+          :host([night]) h3 {color:#142f57}
           h3 {margin:0 0 1.65cqw;font-size:clamp(18px,2cqw,24px);font-weight:700;line-height:1.45}
           p {margin:0 0 2.5cqw;font-size:clamp(14px,1.47cqw,18px);font-weight:500;line-height:1.8}
           button {display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border:0;border-radius:30px;background:#fff;color:#08613d;line-height:1.4;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
@@ -67,7 +72,13 @@
         </style>
         <section>
           <div class="copy">
-            <h3><span class="zh">跳一跳 · 白天版</span><span class="en">Jump &amp; Win · Day</span></h3>
+            ${blindbox ? '' : `<div class="edition">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                ${isNight ? '<path d="M21 13A9 9 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z"/>' : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>'}
+              </svg>
+              <span class="zh">白天版</span><span class="en">Day mode</span>
+            </div>`}
+            <h3><span class="zh">圣诞跳一跳 · 活动全流程演示</span><span class="en">Christmas Jump &amp; Win · Campaign Walkthrough</span></h3>
             ${blindbox ? '<p><span class="zh">点击播放，揭晓盲盒里的特价航线。</span><span class="en">Press play to see the box shake, pop open and reveal the route and fare.</span></p>' : ''}
             <button type="button">
               <span class="icon" aria-hidden="true"></span>
@@ -77,16 +88,16 @@
             </button>
           </div>
           <div class="phone"><div class="rim"><div class="bezel"><div class="screen">
-            <video playsinline webkit-playsinline preload="none" aria-label="圣诞跳一跳白天版 · Jump &amp; Win Day"></video>
+            <video playsinline webkit-playsinline preload="none" aria-label="圣诞跳一跳活动全流程演示（白天版） · Jump &amp; Win Day"></video>
           </div></div></div></div>
         </section>`;
       const video = root.querySelector('video'), button = root.querySelector('button');
       const text = (selector, value) => root.querySelector(selector).textContent = value;
       if (isNight) {
-        text('h3 .zh', '跳一跳 · 夜晚版');
-        text('h3 .en', 'Jump & Win · Night');
+        text('.edition .zh', '夜晚版');
+        text('.edition .en', 'Night mode');
         text('.time', '00:44');
-        video.setAttribute('aria-label', '圣诞跳一跳夜晚版 · Jump & Win Night');
+        video.setAttribute('aria-label', '圣诞跳一跳活动全流程演示（夜晚版） · Jump & Win Night');
       } else if (blindbox) {
         text('h3 .zh', '机票盲盒 · 开盒动效');
         text('h3 .en', 'Flight ticket reveal');
