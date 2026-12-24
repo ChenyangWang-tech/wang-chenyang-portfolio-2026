@@ -2798,6 +2798,24 @@ function initCasePages(){
   const imageBody=document.createElement('div');imageBody.className='case-body';
   const imageGallery=document.createElement('section');imageGallery.className='case-gallery case-gallery--image-first';
   for(const [index,img] of artwork.entries()){img.loading=index===0?'eager':'lazy';img.decoding='async';imageGallery.append(img)}
+  if(p.id==='xmas-jump'||p.id==='blindbox'){
+   const flight=p.id==='blindbox';
+   const anchor=artwork.find(img=>img.getAttribute('src')?.endsWith(flight?'/blindbox-04.webp':'/xmas-jump-11.webp'));
+   if(anchor){
+    const replay=document.createElement(flight?'blindbox-replay':'xmas-replay');
+    anchor.after(replay);
+    if(!flight){
+     const night=document.createElement('xmas-replay');
+     night.setAttribute('night','');
+     replay.after(night);
+    }
+    if(!document.querySelector('script[data-xmas-replay]')){
+     const script=document.createElement('script');
+     script.dataset.xmasReplay='';script.src='portfolio/demos/xmas/xmas-replay.js';document.head.append(script);
+    }
+    cleanupCase=()=>imageGallery.querySelectorAll('xmas-replay,blindbox-replay').forEach(el=>el.shadowRoot?.querySelector('video')?.pause());
+   }
+  }
   imageBody.append(imageGallery);imageBody.insertAdjacentHTML('beforeend',projectNavigation(projectIndex));content.replaceChildren(imageBody);
   if(p.id==='xmas-jump'&&!FIGMA_LONGBOARDS[p.id])cleanupCase=window.mountXmasShowcase(language)||(()=>{});
   if(p.demo==='ocr'||p.demo==='foldable')mountSimulation(p.demo);

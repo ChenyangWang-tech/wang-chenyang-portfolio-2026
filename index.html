@@ -623,6 +623,18 @@ function mountCase(doc,id){
   original.dataset.source=source;original.dataset.medium=medium;
   const panel={index,figure,preview,original,medium,source};
   panels.push(panel);
+  if((id==='xmas-jump' && src.endsWith('/xmas-jump-11.webp')) ||
+     (id==='blindbox' && src.endsWith('/blindbox-04.webp'))){
+   add(gallery,id==='blindbox'?'blindbox-replay':'xmas-replay');
+   if(id==='xmas-jump'){
+    const night=doc.createElement('xmas-replay');
+    night.setAttribute('night','');
+    gallery.append(night);
+   }
+   const replayScript=doc.createElement('script');
+   replayScript.src=absolute('portfolio/demos/xmas/xmas-replay.js');
+   doc.head.append(replayScript);
+  }
   if(index===0){
    const cover=cards.find(c=>c.entry.id===id)?.photo.currentSrc;
    if(cover)figure.style.background='white url("'+cover+'") center top / contain no-repeat';
@@ -675,6 +687,7 @@ function openRoute(next,trigger){
  $('detail-close').focus({preventScroll:true});
 }
 function closeDetail(){
+ frame.contentDocument?.querySelectorAll('xmas-replay,blindbox-replay').forEach(el=>el.shadowRoot?.querySelector('video')?.pause());
  clearTimeout(detailTimer);$('detail-feedback').hidden=true;
  if(!detail.open)return;const interrupted=Boolean(flight);stopFlight();detail.classList.remove('visible');history.replaceState(null,'',returnHash);
  if(interrupted){body.prepend($('edge-flow'),$('fragment-background'));detail.close();requestedRoute='';activeRoute='';syncLock();scrollDirty=true;detail.dataset.motionPhase='idle';returnFocus?.focus?.({preventScroll:true});return}
