@@ -17,8 +17,7 @@
           :host([night]) button {color:#163977}
           :host([night]) .phone {box-shadow:0 0 0 1px #66665c,0 2px 3px #122d4855,0 20px 35px -12px #14325266}
           .copy {width:32%;padding-left:2%;letter-spacing:normal}
-          :host(xmas-replay) h3 {color:#103c2b;text-wrap:balance}
-          :host([night]) h3 {color:#142f57}
+          :host(xmas-replay) h3 {color:#fff;text-wrap:balance}
           h3 {margin:0 0 1.65cqw;font-size:clamp(18px,2cqw,24px);font-weight:700;line-height:1.45}
           p {margin:0 0 2.5cqw;font-size:clamp(14px,1.47cqw,18px);font-weight:500;line-height:1.8}
           button {display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border:0;border-radius:30px;background:#fff;color:#08613d;line-height:1.4;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
