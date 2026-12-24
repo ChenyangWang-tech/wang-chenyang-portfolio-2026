@@ -84,7 +84,7 @@
       if (isNight) {
         text('h3 .zh', '跳一跳 · 夜晚版');
         text('h3 .en', 'Jump & Win · Night');
-        text('p .zh', '跟着小鹿跳过雪地，看看落脚时亮起的灯光和加分提示。');
+        text('p .zh', '小鹿落地时，平台亮起，分数随之弹出。');
         text('p .en', 'Follow the reindeer through the snow. Watch each landing light up and add points.');
         text('.time', '00:44');
         video.setAttribute('aria-label', '圣诞跳一跳夜晚版 · Jump & Win Night');
