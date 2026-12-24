@@ -37,3 +37,12 @@ html:has(#m-view[open]){overflow:hidden}
  #contact-stage #contact-heading{font-size:clamp(23px,7.25vw,32px)}
  #contacts{font-size:min(4.6vw,18px)}
 }
+#moments .m-card:has(img) .m-length svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+#m-view .m-pages:not([hidden]){display:flex;align-items:center;gap:2px;margin-left:auto;margin-right:10px}
+#m-view .m-pages small{white-space:nowrap;font-variant-numeric:tabular-nums;color:#ddd}
+#m-view img{touch-action:pan-y pinch-zoom}
+@media(max-width:520px){
+ #m-view .m-toolbar{font-size:13px;padding-inline:10px 3px}
+ #m-view .m-pages:not([hidden]){margin-right:0;gap:0}
+ #m-view .m-pages button{width:32px}
+}

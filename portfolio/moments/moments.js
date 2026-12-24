@@ -4,16 +4,22 @@
   if (!box) return;
   const base = new URL('.',document.currentScript.src);
   const url = file => new URL(file,base).href;
-  // Add travel photos as {file:'photo.jpg', zh:'地点', en:'Location'}.
-  // The illustrated travel slot disappears when the first photo is added.
-  const travel = [];
+  // Photos keep the original framing in the viewer. The percentage sets the thumbnail focus.
   const items = [
+    {file:'cliffs.jpg', zh:'白崖海岸', en:'Chalk cliffs', focus:54},
     {id:'game', zh:'游戏场景实录', en:'Gameplay recording', length:'02:04'},
-    {id:'particles', zh:'手势与粒子', en:'Gesture particles', length:'00:34'},
+    {file:'canal.jpg', zh:'雨前的威尼斯', en:'Venice before the rain', focus:58},
+    {file:'aurora.jpg', zh:'极光之夜', en:'A night under the aurora', focus:55},
     {id:'unity', zh:'Unity 场景搭建', en:'Unity scene building', length:'00:16'},
+    {file:'spring.jpg', zh:'波提切利《春》', en:'Botticelli’s Primavera', focus:53},
+    {file:'ceiling.jpg', zh:'圣家堂的光', en:'Light in the Sagrada Família', focus:49},
+    {id:'particles', zh:'手势与粒子', en:'Gesture particles', length:'00:34'},
+    {file:'lake.jpg', zh:'雪山与湖', en:'Snow peaks by the water', focus:43},
+    {file:'cheesecake.jpg', zh:'巴斯克芝士蛋糕', en:'Basque cheesecake', focus:56},
     {id:'gesture', zh:'体感交互实验', en:'Motion experiments', length:'00:40'},
-    ...(travel.length ? travel : [{file:'travel.svg',zh:'旅行掠影',en:'Travel journal',reserved:true}])
+    {file:'colosseum.jpg', zh:'罗马斗兽场', en:'The Colosseum', focus:55}
   ];
+  const photos=items.filter(item=>item.file);
   const icon = d => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
   const pauseIcon = icon('M8 5v14M16 5v14');
   const playIcon = icon('M6 4l13 8-13 8z');
@@ -30,12 +36,19 @@
   viewer.innerHTML='<div class="m-toolbar"><span id="m-caption"></span><button type="button" autofocus>'+icon('M5 5l14 14M19 5 5 19')+'</button></div>';
   document.body.append(viewer);
   const close = viewer.querySelector('button');
+  const paging=document.createElement('div');
+  paging.className='m-pages';
+  paging.innerHTML='<button type="button">'+icon('M20 12H4m7-7-7 7 7 7')+'</button><small></small><button type="button">'+icon('M4 12h16m-7-7 7 7-7 7')+'</button>';
+  close.before(paging);
+  const [back,forward]=paging.querySelectorAll('button');
+  let photoIndex=-1,touch=null;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const saveData = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType);
+  let nearby=false;
   let step=0,offset=0,glide=0,visible=false,hover=false,focus=false,drag=null;
   let paused=reduced.matches,hold=0,blocked=false,active=null,raf=0,last=0;
   const cards=items.map((item,i)=>{
-    const card=document.createElement(item.reserved?'div':'button');
+    const card=document.createElement('button');
     card.className='m-card';
     const art=document.createElement('span');
     art.className='m-art';
@@ -49,22 +62,22 @@
       media.disablePictureInPicture=true;
     }else{
       media.alt='';
+      media.decoding='async';
+      media.style.objectPosition='50% '+item.focus+'%';
       media.draggable=false;
     }
     media.setAttribute('aria-hidden','true');
     art.append(media);
     card.append(art);
     card.insertAdjacentHTML('beforeend','<span class="m-meta"><span class="m-title"></span><span class="m-length"></span></span>');
-    if(!item.reserved){
-      card.type='button';
-      card.onclick=e=>{if(!blocked||!e.detail) openItem(item)};
-      card.onfocus=()=>{
-        if(!card.matches(':focus-visible'))return;
-        focus=true;
-        offset=i*step;glide=0;paint();sync();
-      };
-      card.onblur=()=>{focus=false;sync()};
-    }
+    card.type='button';
+    card.onclick=e=>{if(!blocked||!e.detail) openItem(item)};
+    card.onfocus=()=>{
+      if(!card.matches(':focus-visible'))return;
+      focus=true;
+      offset=i*step;glide=0;paint();sync();
+    };
+    card.onblur=()=>{focus=false;sync()};
     belt.append(card);
     return {item,card,media,inView:false};
   });
@@ -75,27 +88,53 @@
     box.querySelector('h3').textContent=en?'Beyond work':'工作之外';
     label(prev,en?'Previous':'上一项');label(next,en?'Next':'下一项');
     label(close,en?'Close':'关闭');
+    label(back,en?'Previous photo':'上一张照片');label(forward,en?'Next photo':'下一张照片');
     label(toggle,paused?(en?'Resume scrolling':'继续滚动'):(en?'Pause scrolling':'暂停滚动'));
     toggle.innerHTML=paused?playIcon:pauseIcon;
     for(const {item,card} of cards){
       card.querySelector('.m-title').textContent=item[lang()];
       const meta=card.querySelector('.m-length');
       if(item.id)meta.innerHTML=playIcon+item.length;
-      else meta.textContent=item.reserved?(en?'Coming soon':'待更新'):'';
-      if(!item.reserved)card.setAttribute('aria-label',(item.id?(en?'Play · ':'播放 · '):(en?'View · ':'查看 · '))+item[lang()]);
+      else meta.innerHTML=icon('M6 18 18 6M7 6h11v11');
+      card.setAttribute('aria-label',(item.id?(en?'Play · ':'播放 · '):(en?'View · ':'查看 · '))+item[lang()]);
     }
   }
   new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   translate();
+  function showPhoto(index){
+    photoIndex=(index+photos.length)%photos.length;
+    const photo=photos[photoIndex];
+    viewer.querySelector('#m-caption').textContent=photo[lang()];
+    paging.querySelector('small').textContent=(photoIndex+1)+' / '+photos.length;
+    active.alt=photo[lang()];
+    active.src=url(photo.file);
+  }
+  back.onclick=()=>showPhoto(photoIndex-1);
+  forward.onclick=()=>showPhoto(photoIndex+1);
+  viewer.onkeydown=e=>{
+    if(paging.hidden || !['ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();e.stopPropagation();
+    showPhoto(photoIndex+(e.key==='ArrowLeft'?-1:1));
+  };
+  viewer.ontouchstart=e=>{
+    touch=e.touches.length===1 && e.target===active && !paging.hidden ? e.touches[0] : null;
+  };
+  viewer.ontouchend=e=>{
+    if(!touch)return;
+    const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
+    if(Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy))showPhoto(photoIndex+(dx<0?1:-1));
+    touch=null;
+  };
   function openItem(item){
     if(viewer.open)return;
+    paging.hidden=!!item.id;
     viewer.querySelector('#m-caption').textContent=item[lang()];
     active=document.createElement(item.id?'video':'img');
     if(item.id){
       active.controls=true;active.muted=true;active.defaultMuted=true;active.playsInline=true;
       active.poster=url(item.id+'.jpg');
       active.src=url(item.id+'.mp4');
-    }else{active.alt=item[lang()];active.src=url(item.file)}
+    }else showPhoto(photos.indexOf(item));
     viewer.append(active);viewer.showModal();sync();
     if(item.id)active.play().catch(()=>{});
   }
@@ -154,15 +193,17 @@
     for(const row of entries){
       const entry=cards.find(c=>c.card===row.target);
       entry.inView=row.isIntersecting;
+      if(entry.inView&&entry.item.file&&nearby&&!entry.media.src)entry.media.src=url(entry.item.file);
       preview(entry);
     }
-  },{root:belt,rootMargin:'0px 60px'});
+  },{root:belt,rootMargin:'0px 320px'});
   for(const {card} of cards)tiles.observe(card);
   new IntersectionObserver(([row],observer)=>{
     if(!row.isIntersecting)return;
-    for(const {media,item} of cards){
+    nearby=true;
+    for(const {media,item,inView} of cards){
       if(item.id)media.poster=url(item.id+'.jpg');
-      else media.src=url(item.file);
+      else if(!media.src && inView)media.src=url(item.file);
     }
     observer.disconnect();
   },{rootMargin:'340px 0px'}).observe(box);
