@@ -44,6 +44,7 @@
             section,:host([night]) section {flex-direction:column;gap:26px;padding:6% 0 10%}
             .copy {width:94%;padding:0;text-align:center}
             h3 {font-size:20px;margin-bottom:8px}
+            :host(xmas-replay) h3 {margin-bottom:16px}
             p {font-size:14px;margin:0 auto 16px;line-height:1.65}
             .phone {width:min(64%,290px,34svh);min-width:min(200px,76%)}
           }
@@ -67,7 +68,7 @@
         <section>
           <div class="copy">
             <h3><span class="zh">跳一跳 · 白天版</span><span class="en">Jump &amp; Win · Day</span></h3>
-            <p><span class="zh">长按蓄力，松开起跳。<br>跟着小鹿跳上平台，累积得分，解锁奖励。</span><span class="en">Hold to charge, release to jump.<br>Land on platforms to score points and unlock rewards.</span></p>
+            ${blindbox ? '<p><span class="zh">点击播放，揭晓盲盒里的特价航线。</span><span class="en">Press play to see the box shake, pop open and reveal the route and fare.</span></p>' : ''}
             <button type="button">
               <span class="icon" aria-hidden="true"></span>
               <span class="paused"><span class="zh">播放实录</span><span class="en">Play video</span></span>
@@ -84,15 +85,11 @@
       if (isNight) {
         text('h3 .zh', '跳一跳 · 夜晚版');
         text('h3 .en', 'Jump & Win · Night');
-        text('p .zh', '小鹿落地时，平台亮起，分数随之弹出。');
-        text('p .en', 'Follow the reindeer through the snow. Watch each landing light up and add points.');
         text('.time', '00:44');
         video.setAttribute('aria-label', '圣诞跳一跳夜晚版 · Jump & Win Night');
       } else if (blindbox) {
         text('h3 .zh', '机票盲盒 · 开盒动效');
         text('h3 .en', 'Flight ticket reveal');
-        text('p .zh', '点击播放，揭晓盲盒里的特价航线。');
-        text('p .en', 'Press play to see the box shake, pop open and reveal the route and fare.');
         text('.paused .zh', '播放动效');
         text('.time', '00:05');
         video.setAttribute('aria-label', '机票盲盒开盒动效 · Flight ticket reveal');
