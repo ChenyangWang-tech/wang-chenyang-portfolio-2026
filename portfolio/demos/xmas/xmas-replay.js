@@ -98,7 +98,7 @@
       }
       const clip = isNight ? 'night' : 'gameplay';
       video.poster = new URL(clip + '-poster.webp', media);
-      video.src = new URL(clip + '.mp4', media);
+      video.src = new URL(clip + '.mp4' + (isNight ? '' : '?v=audio50'), media);
       const toggle = () => {
         if (!video.paused) { video.pause(); return; }
         if (video.error) video.load();
